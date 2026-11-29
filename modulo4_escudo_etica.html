@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escudo de Datos y Ética — Misión 3</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--violet);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--violet-soft);
+      color: var(--violet);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h2 { margin: 0 0 8px 0; font-size: 1.15rem; }
+    .scenario {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .choices { display: flex; flex-direction: column; gap: 8px; }
+    .choice-btn {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .choice-btn:hover { border-color: var(--violet); background: var(--violet-soft); }
+    .fb {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .ok { background: var(--ok-bg); color: var(--ok); }
+    .bad { background: var(--bad-bg); color: var(--bad); }
+    .next-btn {
+      margin-top: 10px;
+      background: var(--violet);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <span class="badge">Misión 3 · Escudo de Datos y Ética</span>
+    <h2 id="sc-title">Cargando escenario...</h2>
+    <div class="scenario" id="sc-text"></div>
+    <div class="choices" id="sc-choices"></div>
+    <div id="sc-feedback"></div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        title: "Escenario 1 de 3: Privacidad en un chat público",
+        text: "Un compañero te recomienda un chatbot gratuito en internet para hacer tu horario escolar y te sugiere escribir tu nombre completo, dirección de casa y contraseña del correo para que «lo recuerde mejor».",
+        options: [
+          {
+            txt: "Escribir solo el horario y materias sin datos personales, dirección ni contraseñas.",
+            ok: true,
+            why: "¡Bien hecho! Proteges tu privacidad y evitas exponer datos sensibles en plataformas externas."
+          },
+          {
+            txt: "Compartir nombre completo, dirección y contraseña para que el chat quede personalizado.",
+            ok: false,
+            why: "Riesgo de privacidad: nunca compartas contraseñas, dirección ni datos personales en un chat."
+          }
+        ]
+      },
+      {
+        title: "Escenario 2 de 3: Sesgos algorítmicos",
+        text: "Le pides a una IA que genere ejemplos de personas que trabajan en ingeniería y casi todos los nombres que aparecen siguen un mismo patrón repetitivo.",
+        options: [
+          {
+            txt: "Notar que puede haber un sesgo en los datos de entrenamiento y pedir ejemplos diversos.",
+            ok: true,
+            why: "Correcto. Los modelos aprenden de textos humanos y pueden reproducir sesgos si no los cuestionas."
+          },
+          {
+            txt: "Asumir que esa respuesta es la única verdad absoluta sobre quién puede estudiar ingeniería.",
+            ok: false,
+            why: "Un modelo estadístico no define quién es capaz de estudiar una carrera; sus salidas reflejan patrones de sus datos."
+          }
+        ]
+      },
+      {
+        title: "Escenario 3 de 3: Ética escolar",
+        text: "Tienes un ensayo sobre energía limpia para mañana y no entiendes bien cómo organizar tus ideas.",
+        options: [
+          {
+            txt: "Pedirle que te explique el tema, te haga preguntas de repaso y redactar tú el texto con tus palabras.",
+            ok: true,
+            why: "Excelente uso ético: la IA actúa como tutora y tú construyes y verificas tu propio trabajo."
+          },
+          {
+            txt: "Copiar el texto completo que genere la IA y entregarlo sin leerlo ni revisarlo.",
+            ok: false,
+            why: "Eso afecta tu aprendizaje y la honestidad académica, además de arriesgarte a entregar alucinaciones."
+          }
+        ]
+      }
+    ];
+
+    let idx = 0;
+
+    function renderScenario() {
+      const s = scenarios[idx];
+      document.getElementById('sc-title').textContent = s.title;
+      document.getElementById('sc-text').textContent = s.text;
+      document.getElementById('sc-feedback').innerHTML = '';
+      const box = document.getElementById('sc-choices');
+      box.innerHTML = '';
+      s.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = opt.txt;
+        btn.onclick = () => {
+          const nextHtml = idx < scenarios.length - 1
+            ? `<button class="next-btn" onclick="nextScenario()">Siguiente escenario →</button>`
+            : `<button class="next-btn" onclick="restartSc()">Repetir misión</button>`;
+          document.getElementById('sc-feedback').innerHTML = `
+            <div class="fb ${opt.ok ? 'ok' : 'bad'}">${opt.why}</div>
+            ${nextHtml}
+          `;
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function nextScenario() { idx++; renderScenario(); }
+    function restartSc() { idx = 0; renderScenario(); }
+    renderScenario();
+  </script>
+</body>
+</html>

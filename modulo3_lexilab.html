@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexiLab — Misiones 1 y 2</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--teal);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; color: var(--teal); }
+    .guardrail {
+      font-size: 0.78rem;
+      background: var(--teal-soft);
+      color: #115e59;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--ink);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .prompt-vago {
+      background: #fff7ed;
+      border-left: 4px solid #ea580c;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    button.primary {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .ok { background: var(--ok-bg); color: var(--ok); }
+    .warn { background: var(--warn-bg); color: var(--warn); }
+    .preview-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+    }
+    .stmt {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .stmt button {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--teal);
+      background: #fff;
+      color: var(--teal);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">LexiLab · Tutor Conversacional</div>
+      <div class="guardrail">Guardrail: Tutor educativo · Salidas probabilísticas</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(0)">Misión 1: Ajusta el Prompt</button>
+      <button class="tab" onclick="switchTab(1)">Misión 2: Cazador de Alucinaciones</button>
+    </div>
+
+    <!-- MISIÓN 1 -->
+    <div class="panel active" id="panel-0">
+      <div class="prompt-vago">
+        <strong>Solicitud vaga inicial:</strong> «Hazme un resumen de historia».<br />
+        Completa las 4 piezas para construir un prompt claro y útil para secundaria.
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="rol">1. Rol</label>
+          <input id="rol" type="text" placeholder="Ej. Actúa como profesor de historia de secundaria..." />
+        </div>
+        <div>
+          <label for="contexto">2. Contexto</label>
+          <input id="contexto" type="text" placeholder="Ej. Estoy repasando la Revolución Mexicana para un examen..." />
+        </div>
+        <div>
+          <label for="tarea">3. Tarea</label>
+          <input id="tarea" type="text" placeholder="Ej. Explica las causas principales y qué ocurrió en 1910..." />
+        </div>
+        <div>
+          <label for="formato">4. Formato</label>
+          <input id="formato" type="text" placeholder="Ej. En 4 viñetas cortas y un cuadro resumen." />
+        </div>
+      </div>
+      <button class="primary" onclick="evaluarPrompt()">Evaluar mi Prompt</button>
+      <div id="m1-result"></div>
+    </div>
+
+    <!-- MISIÓN 2 -->
+    <div class="panel" id="panel-1">
+      <p style="margin-top:0;font-size:0.92rem;color:var(--muted);">
+        Lee las tres afirmaciones sobre el espacio y la tecnología. Una es una <strong>alucinación</strong> (suena segura, pero inventa un dato). Elige cuál crees que es la falsa y escribe una pregunta para verificarla.
+      </p>
+      <div class="stmt">
+        <span><strong>A:</strong> La Luna completa una órbita alrededor de la Tierra en unos 27.3 días.</span>
+        <button onclick="checkHallucination('A')">Marcar alucinación</button>
+      </div>
+      <div class="stmt">
+        <span><strong>B:</strong> En 1984 la NASA lanzó el telescopio espacial «Helios-9» que transmitió fotos a color de Marte desde su órbita.</span>
+        <button onclick="checkHallucination('B')">Marcar alucinación</button>
+      </div>
+      <div class="stmt">
+        <span><strong>C:</strong> Los satélites en órbita terrestre baja tardan cerca de 90 minutos en dar una vuelta al planeta.</span>
+        <button onclick="checkHallucination('C')">Marcar alucinación</button>
+      </div>
+      <label for="verify-q" style="margin-top:10px;">Pregunta de verificación que harías antes de creer el dato:</label>
+      <input id="verify-q" type="text" placeholder="Ej. ¿Existió realmente el telescopio Helios-9 de la NASA en 1984?" />
+      <div id="m2-result"></div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(idx) {
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+
+    function evaluarPrompt() {
+      const campos = [
+        { key: 'Rol', val: document.getElementById('rol').value.trim() },
+        { key: 'Contexto', val: document.getElementById('contexto').value.trim() },
+        { key: 'Tarea', val: document.getElementById('tarea').value.trim() },
+        { key: 'Formato', val: document.getElementById('formato').value.trim() }
+      ];
+      const faltantes = campos.filter(c => c.val.length < 4).map(c => c.key);
+      const out = document.getElementById('m1-result');
+
+      if (faltantes.length > 0) {
+        out.innerHTML = `<div class="feedback warn"><strong>Aún falta completar:</strong> ${faltantes.join(', ')}. Agrega detalles concretos para que la IA no adivine lo que necesitas.</div>`;
+        return;
+      }
+
+      const armado = `${campos[0].val} ${campos[1].val} ${campos[2].val} Entrega la respuesta ${campos[3].val.toLowerCase()}`;
+      out.innerHTML = `
+        <div class="feedback ok"><strong>¡Buen prompt!</strong> Incluiste las 4 piezas clave: Rol, Contexto, Tarea y Formato.</div>
+        <div class="preview-box"><strong>Prompt listo para usar:</strong>\n${armado}</div>
+      `;
+    }
+
+    function checkHallucination(choice) {
+      const q = document.getElementById('verify-q').value.trim();
+      const out = document.getElementById('m2-result');
+      const qNote = q ? `<br/><em>Tu pregunta de verificación:</em> «${q}»` : `<br/><em>Tip:</em> Escribe arriba qué preguntarías para comprobar el dato.`;
+
+      if (choice === 'B') {
+        out.innerHTML = `<div class="feedback ok"><strong>¡Correcto! La B es la alucinación.</strong> Mezcla nombres y fechas verosímiles, pero la NASA no lanzó un telescopio «Helios-9» a Marte en 1984.${qNote}</div>`;
+      } else {
+        out.innerHTML = `<div class="feedback warn"><strong>Inténtalo de nuevo.</strong> Revisa esa afirmación: suele corresponder a datos astronómicos o de satélites reales. Busca la frase con un nombre o fecha inventada.${qNote}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
