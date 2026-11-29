@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Escudo de Datos y Ética — Misión 3</title>
+  <title>Módulo 4 · Escudo de Datos y Ética (Misión 3)</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -21,38 +21,68 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
     }
     .app {
-      max-width: 760px;
+      max-width: 800px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-top: 5px solid var(--violet);
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .badge {
-      display: inline-block;
       background: var(--violet-soft);
       color: var(--violet);
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      border: 1px solid #ddd6fe;
     }
-    h2 { margin: 0 0 8px 0; font-size: 1.15rem; }
+    .score-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--violet);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--ink);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--violet); color: #fff; border-color: var(--violet); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    h2 { margin: 0 0 8px; font-size: 1.08rem; }
     .scenario {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
       line-height: 1.5;
+      font-size: 0.92rem;
     }
     .choices { display: flex; flex-direction: column; gap: 8px; }
     .choice-btn {
@@ -62,7 +92,7 @@
       border: 1px solid var(--border);
       background: #fff;
       color: var(--ink);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
     }
     .choice-btn:hover { border-color: var(--violet); background: var(--violet-soft); }
@@ -70,11 +100,11 @@
       margin-top: 12px;
       padding: 12px 14px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.45;
     }
-    .ok { background: var(--ok-bg); color: var(--ok); }
-    .bad { background: var(--bad-bg); color: var(--bad); }
+    .ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #fecaca; }
     .next-btn {
       margin-top: 10px;
       background: var(--violet);
@@ -82,75 +112,115 @@
       border: none;
       padding: 9px 15px;
       border-radius: 8px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+    }
+
+    /* Detector de PII */
+    .prompt-lab {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 1.9;
+      font-size: 0.94rem;
+      margin-bottom: 12px;
+    }
+    .pii-chip {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px dashed #ef4444;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pii-chip.shielded {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #22c55e;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <span class="badge">Misión 3 · Escudo de Datos y Ética</span>
-    <h2 id="sc-title">Cargando escenario...</h2>
-    <div class="scenario" id="sc-text"></div>
-    <div class="choices" id="sc-choices"></div>
-    <div id="sc-feedback"></div>
+    <div class="topbar">
+      <span class="badge">CONEXIÓN 6 · Misión 3: Escudo de Datos y Ética</span>
+      <span class="score-pill" id="shield-score">Escudo: 0 / 4</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(0)">🛡️ Simulador de Dilemas</button>
+      <button class="tab" onclick="switchTab(1)">🔒 Detector de Datos Sensibles</button>
+    </div>
+
+    <!-- PANEL 0: DILEMAS -->
+    <div class="panel active" id="panel-0">
+      <h2 id="sc-title">Cargando escenario...</h2>
+      <div class="scenario" id="sc-text"></div>
+      <div class="choices" id="sc-choices"></div>
+      <div id="sc-feedback"></div>
+    </div>
+
+    <!-- PANEL 1: DETECTOR DE DATOS SENSIBLES -->
+    <div class="panel" id="panel-1">
+      <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);">
+        Haz clic sobre todos los <strong>datos personales o sensibles</strong> para ocultarlos antes de enviar este prompt a un chatbot público:
+      </p>
+      <div class="prompt-lab" id="pii-lab">
+        Hola IA, soy <span class="pii-chip" data-mask="[NOMBRE OMITIDO]" onclick="togglePII(this)">Sofía Ramírez</span> de 2.° B de la <span class="pii-chip" data-mask="[ESCUELA OMITIDA]" onclick="togglePII(this)">Secundaria Técnica 14</span>. Vivo en <span class="pii-chip" data-mask="[DIRECCIÓN OMITIDA]" onclick="togglePII(this)">Calle Hidalgo #204</span>, mi teléfono es <span class="pii-chip" data-mask="[TELÉFONO OMITIDO]" onclick="togglePII(this)">477-555-0192</span> y la contraseña de mi correo es <span class="pii-chip" data-mask="[CONTRASEÑA OMITIDA]" onclick="togglePII(this)">SolLuna2026</span>. Ayúdame a organizar un horario de estudio para matemáticas.
+      </div>
+      <button class="next-btn" style="margin-top:0;" onclick="checkPII()">Verificar Escudo de Privacidad</button>
+      <div id="pii-fb"></div>
+    </div>
   </div>
 
   <script>
+    function switchTab(idx) {
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+
     const scenarios = [
       {
-        title: "Escenario 1 de 3: Privacidad en un chat público",
+        title: "Escenario 1 de 4 · Privacidad en un chat público",
         text: "Un compañero te recomienda un chatbot gratuito en internet para hacer tu horario escolar y te sugiere escribir tu nombre completo, dirección de casa y contraseña del correo para que «lo recuerde mejor».",
         options: [
-          {
-            txt: "Escribir solo el horario y materias sin datos personales, dirección ni contraseñas.",
-            ok: true,
-            why: "¡Bien hecho! Proteges tu privacidad y evitas exponer datos sensibles en plataformas externas."
-          },
-          {
-            txt: "Compartir nombre completo, dirección y contraseña para que el chat quede personalizado.",
-            ok: false,
-            why: "Riesgo de privacidad: nunca compartas contraseñas, dirección ni datos personales en un chat."
-          }
+          { txt: "Escribir solo el horario y materias sin datos personales, dirección ni contraseñas.", ok: true, why: "¡Bien hecho! Proteges tu privacidad y evitas exponer datos sensibles en plataformas externas." },
+          { txt: "Compartir nombre completo, dirección y contraseña para que el chat quede personalizado.", ok: false, why: "Riesgo de privacidad: nunca compartas contraseñas, dirección ni datos personales en un chat." }
         ]
       },
       {
-        title: "Escenario 2 de 3: Sesgos algorítmicos",
+        title: "Escenario 2 de 4 · Sesgos algorítmicos",
         text: "Le pides a una IA que genere ejemplos de personas que trabajan en ingeniería y casi todos los nombres que aparecen siguen un mismo patrón repetitivo.",
         options: [
-          {
-            txt: "Notar que puede haber un sesgo en los datos de entrenamiento y pedir ejemplos diversos.",
-            ok: true,
-            why: "Correcto. Los modelos aprenden de textos humanos y pueden reproducir sesgos si no los cuestionas."
-          },
-          {
-            txt: "Asumir que esa respuesta es la única verdad absoluta sobre quién puede estudiar ingeniería.",
-            ok: false,
-            why: "Un modelo estadístico no define quién es capaz de estudiar una carrera; sus salidas reflejan patrones de sus datos."
-          }
+          { txt: "Notar que puede haber un sesgo en los datos de entrenamiento y pedir ejemplos diversos.", ok: true, why: "Correcto. Los modelos aprenden de textos humanos y pueden reproducir sesgos si no los cuestionas." },
+          { txt: "Asumir que esa respuesta es la única verdad absoluta sobre quién puede estudiar ingeniería.", ok: false, why: "Un modelo estadístico no define quién es capaz de estudiar una carrera; sus salidas reflejan patrones de sus datos." }
         ]
       },
       {
-        title: "Escenario 3 de 3: Ética escolar",
+        title: "Escenario 3 de 4 · Ética escolar",
         text: "Tienes un ensayo sobre energía limpia para mañana y no entiendes bien cómo organizar tus ideas.",
         options: [
-          {
-            txt: "Pedirle que te explique el tema, te haga preguntas de repaso y redactar tú el texto con tus palabras.",
-            ok: true,
-            why: "Excelente uso ético: la IA actúa como tutora y tú construyes y verificas tu propio trabajo."
-          },
-          {
-            txt: "Copiar el texto completo que genere la IA y entregarlo sin leerlo ni revisarlo.",
-            ok: false,
-            why: "Eso afecta tu aprendizaje y la honestidad académica, además de arriesgarte a entregar alucinaciones."
-          }
+          { txt: "Pedirle que te explique el tema, te haga preguntas de repaso y redactar tú el texto con tus palabras.", ok: true, why: "Excelente uso ético: la IA actúa como tutora y tú construyes y verificas tu propio trabajo." },
+          { txt: "Copiar el texto completo que genere la IA y entregarlo sin leerlo ni revisarlo.", ok: false, why: "Eso afecta tu aprendizaje y la honestidad académica, además de arriesgarte a entregar alucinaciones." }
+        ]
+      },
+      {
+        title: "Escenario 4 de 4 · Pensamiento crítico ante citas",
+        text: "Un chatbot te entrega una cita textual de un libro famoso con número de página exacto para tu exposición de mañana.",
+        options: [
+          { txt: "Buscar la cita en el libro o en una fuente confiable antes de incluirla en tu exposición.", ok: true, why: "¡Perfecto! Los LLMs pueden inventar citas y páginas con total seguridad." },
+          { txt: "Incluirla sin revisar porque tiene número de página y suena muy profesional.", ok: false, why: "Cuidado: el tono seguro no garantiza veracidad; las citas inventadas son alucinaciones frecuentes." }
         ]
       }
     ];
 
-    let idx = 0;
-
+    let idx = 0, score = 0, answered = false;
     function renderScenario() {
+      answered = false;
       const s = scenarios[idx];
       document.getElementById('sc-title').textContent = s.title;
       document.getElementById('sc-text').textContent = s.text;
@@ -162,21 +232,40 @@
         btn.className = 'choice-btn';
         btn.textContent = opt.txt;
         btn.onclick = () => {
+          if (!answered) {
+            answered = true;
+            if (opt.ok) score++;
+            document.getElementById('shield-score').textContent = `Escudo: ${score} / ${scenarios.length}`;
+          }
           const nextHtml = idx < scenarios.length - 1
             ? `<button class="next-btn" onclick="nextScenario()">Siguiente escenario →</button>`
             : `<button class="next-btn" onclick="restartSc()">Repetir misión</button>`;
-          document.getElementById('sc-feedback').innerHTML = `
-            <div class="fb ${opt.ok ? 'ok' : 'bad'}">${opt.why}</div>
-            ${nextHtml}
-          `;
+          document.getElementById('sc-feedback').innerHTML = `<div class="fb ${opt.ok ? 'ok' : 'bad'}">${opt.why}</div>${nextHtml}`;
         };
         box.appendChild(btn);
       });
     }
-
     function nextScenario() { idx++; renderScenario(); }
-    function restartSc() { idx = 0; renderScenario(); }
+    function restartSc() { idx = 0; score = 0; document.getElementById('shield-score').textContent = `Escudo: 0 / ${scenarios.length}`; renderScenario(); }
     renderScenario();
+
+    // PII Detector
+    function togglePII(el) {
+      if (!el.dataset.orig) el.dataset.orig = el.textContent;
+      el.classList.toggle('shielded');
+      el.textContent = el.classList.contains('shielded') ? el.dataset.mask : el.dataset.orig;
+    }
+
+    function checkPII() {
+      const chips = Array.from(document.querySelectorAll('.pii-chip'));
+      const shielded = chips.filter(c => c.classList.contains('shielded')).length;
+      const out = document.getElementById('pii-fb');
+      if (shielded === chips.length) {
+        out.innerHTML = `<div class="fb ok"><strong>¡Escudo completo (${shielded}/${chips.length})!</strong> Protegiste nombre, escuela, dirección, teléfono y contraseña. Ahora el prompt es seguro para enviarse.</div>`;
+      } else {
+        out.innerHTML = `<div class="fb bad"><strong>Aún hay datos expuestos (${shielded}/${chips.length} protegidos).</strong> Haz clic en todos los recuadros rojos antes de enviar el mensaje.</div>`;
+      }
+    }
   </script>
 </body>
 </html>

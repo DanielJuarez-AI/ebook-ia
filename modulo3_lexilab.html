@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LexiLab — Misiones 1 y 2</title>
+  <title>LexiLab — Entrenador de IA Conversacional (Misiones 1 y 2)</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -11,6 +11,7 @@
       --ink: #0f172a;
       --muted: #475569;
       --teal: #0d9488;
+      --teal-dark: #115e59;
       --teal-soft: #f0fdfa;
       --border: #cbd5e1;
       --ok: #15803d;
@@ -21,38 +22,45 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
     }
     .app {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-top: 5px solid var(--teal);
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
     }
     .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .brand { font-weight: 700; font-size: 1.05rem; color: var(--teal); }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; color: var(--teal-dark); }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff; display: grid; place-items: center; font-size: 0.85rem; font-weight: 800;
+    }
     .guardrail {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       background: var(--teal-soft);
-      color: #115e59;
+      color: var(--teal-dark);
       padding: 5px 10px;
       border-radius: 999px;
       border: 1px solid #99f6e4;
+      font-weight: 600;
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab {
       flex: 1;
       padding: 10px;
@@ -60,65 +68,110 @@
       background: #f1f5f9;
       color: var(--ink);
       border-radius: 10px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.86rem;
       cursor: pointer;
     }
-    .tab.active {
-      background: var(--teal);
-      color: #fff;
-      border-color: var(--teal);
-    }
+    .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
     .panel { display: none; }
     .panel.active { display: block; }
-    .prompt-vago {
+
+    .challenge-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
       background: #fff7ed;
       border-left: 4px solid #ea580c;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 8px;
-      margin-bottom: 14px;
-      font-size: 0.92rem;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+    .challenge-bar select {
+      width: auto;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #fdba74;
+      font-size: 0.82rem;
+      font-weight: 600;
     }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
     input, textarea, select {
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .meter { flex: 1; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--teal); transition: width 0.25s; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
     button.primary {
       background: var(--teal);
       color: #fff;
       border: none;
-      padding: 10px 16px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    button.ghost {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
+      font-size: 0.82rem;
     }
-    .feedback {
+    .chat-box {
       margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      line-height: 1.45;
-    }
-    .ok { background: var(--ok-bg); color: var(--ok); }
-    .warn { background: var(--warn-bg); color: var(--warn); }
-    .preview-box {
-      margin-top: 10px;
-      background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 0.88rem;
-      white-space: pre-wrap;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 12px;
+      display: none;
+    }
+    .chat-box.open { display: block; }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.48;
+      margin-bottom: 8px;
+    }
+    .msg.user { background: #e0f2fe; border: 1px solid #bae6fd; }
+    .msg.bot-bad { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+    .msg.bot-good { background: #ffffff; border: 1px solid #99f6e4; }
+    .msg strong { display: block; margin-bottom: 3px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+
+    /* Misión 2 */
+    .round-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
     }
     .stmt {
       border: 1px solid var(--border);
@@ -129,24 +182,37 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      font-size: 0.88rem;
+      background: #fff;
     }
     .stmt button {
-      padding: 6px 10px;
-      border-radius: 7px;
+      padding: 6px 11px;
+      border-radius: 8px;
       border: 1px solid var(--teal);
       background: #fff;
-      color: var(--teal);
-      font-weight: 600;
+      color: var(--teal-dark);
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      font-size: 0.8rem;
     }
+    .stmt button:hover { background: var(--teal-soft); }
+    .feedback {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    .ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="topbar">
-      <div class="brand">LexiLab · Tutor Conversacional</div>
-      <div class="guardrail">Guardrail: Tutor educativo · Salidas probabilísticas</div>
+      <div class="brand"><div class="avatar">L</div> LexiLab · Tutor Conversacional</div>
+      <div class="guardrail">🛡️ Guardrail: Tutor Secundaria · Salidas Probabilísticas</div>
     </div>
 
     <div class="tabs">
@@ -156,51 +222,62 @@
 
     <!-- MISIÓN 1 -->
     <div class="panel active" id="panel-0">
-      <div class="prompt-vago">
-        <strong>Solicitud vaga inicial:</strong> «Hazme un resumen de historia».<br />
-        Completa las 4 piezas para construir un prompt claro y útil para secundaria.
+      <div class="challenge-bar">
+        <div>
+          <strong>Reto vago:</strong> <span id="vague-text">«Hazme un resumen de historia»</span>
+        </div>
+        <select id="challenge-sel" onchange="changeChallenge()">
+          <option value="0">Reto 1: Historia</option>
+          <option value="1">Reto 2: Biología (Célula)</option>
+          <option value="2">Reto 3: Matemáticas</option>
+        </select>
       </div>
+
       <div class="grid-2">
         <div>
-          <label for="rol">1. Rol</label>
-          <input id="rol" type="text" placeholder="Ej. Actúa como profesor de historia de secundaria..." />
+          <label for="rol">1. Rol (¿Quién es la IA?)</label>
+          <input id="rol" type="text" oninput="updateMeter()" placeholder="Ej. Profesor de historia de secundaria" />
         </div>
         <div>
-          <label for="contexto">2. Contexto</label>
-          <input id="contexto" type="text" placeholder="Ej. Estoy repasando la Revolución Mexicana para un examen..." />
+          <label for="contexto">2. Contexto (Tu nivel y meta)</label>
+          <input id="contexto" type="text" oninput="updateMeter()" placeholder="Ej. Repaso para mi examen de 2° de secundaria" />
         </div>
         <div>
-          <label for="tarea">3. Tarea</label>
-          <input id="tarea" type="text" placeholder="Ej. Explica las causas principales y qué ocurrió en 1910..." />
+          <label for="tarea">3. Tarea (Acción exacta)</label>
+          <input id="tarea" type="text" oninput="updateMeter()" placeholder="Ej. Explica 3 causas de la Revolución Mexicana" />
         </div>
         <div>
-          <label for="formato">4. Formato</label>
-          <input id="formato" type="text" placeholder="Ej. En 4 viñetas cortas y un cuadro resumen." />
+          <label for="formato">4. Formato (Cómo entregarlo)</label>
+          <input id="formato" type="text" oninput="updateMeter()" placeholder="Ej. En 4 viñetas cortas y una pregunta de repaso" />
         </div>
       </div>
-      <button class="primary" onclick="evaluarPrompt()">Evaluar mi Prompt</button>
-      <div id="m1-result"></div>
+
+      <div class="meter-wrap">
+        <span>Calidad del Prompt:</span>
+        <div class="meter"><div class="meter-fill" id="meter-fill"></div></div>
+        <span id="meter-pct">0%</span>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" onclick="evaluarPrompt()">Enviar a LexiLab</button>
+        <button class="ghost" onclick="fillExample()">✨ Autocompletar ejemplo</button>
+      </div>
+
+      <div class="chat-box" id="m1-chat"></div>
     </div>
 
     <!-- MISIÓN 2 -->
     <div class="panel" id="panel-1">
-      <p style="margin-top:0;font-size:0.92rem;color:var(--muted);">
-        Lee las tres afirmaciones sobre el espacio y la tecnología. Una es una <strong>alucinación</strong> (suena segura, pero inventa un dato). Elige cuál crees que es la falsa y escribe una pregunta para verificarla.
+      <div class="round-bar">
+        <span id="r-title">Caso 1 de 3 · Espacio y Astronomía</span>
+        <span id="r-score" style="color:var(--teal-dark);">Aciertos: 0 / 3</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
+        Una de estas 3 afirmaciones es una <strong>alucinación</strong> (suena muy convincente, pero inventa un dato). Escribe tu pregunta de verificación y marca la falsa.
       </p>
-      <div class="stmt">
-        <span><strong>A:</strong> La Luna completa una órbita alrededor de la Tierra en unos 27.3 días.</span>
-        <button onclick="checkHallucination('A')">Marcar alucinación</button>
-      </div>
-      <div class="stmt">
-        <span><strong>B:</strong> En 1984 la NASA lanzó el telescopio espacial «Helios-9» que transmitió fotos a color de Marte desde su órbita.</span>
-        <button onclick="checkHallucination('B')">Marcar alucinación</button>
-      </div>
-      <div class="stmt">
-        <span><strong>C:</strong> Los satélites en órbita terrestre baja tardan cerca de 90 minutos en dar una vuelta al planeta.</span>
-        <button onclick="checkHallucination('C')">Marcar alucinación</button>
-      </div>
-      <label for="verify-q" style="margin-top:10px;">Pregunta de verificación que harías antes de creer el dato:</label>
-      <input id="verify-q" type="text" placeholder="Ej. ¿Existió realmente el telescopio Helios-9 de la NASA en 1984?" />
+      <div id="stmts-box"></div>
+      <label for="verify-q" style="margin-top:8px;">Tu pregunta de verificación antes de confiar:</label>
+      <input id="verify-q" type="text" placeholder="Ej. ¿Existe registro oficial de ese telescopio o fecha?" />
       <div id="m2-result"></div>
     </div>
   </div>
@@ -211,39 +288,173 @@
       document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
     }
 
-    function evaluarPrompt() {
-      const campos = [
-        { key: 'Rol', val: document.getElementById('rol').value.trim() },
-        { key: 'Contexto', val: document.getElementById('contexto').value.trim() },
-        { key: 'Tarea', val: document.getElementById('tarea').value.trim() },
-        { key: 'Formato', val: document.getElementById('formato').value.trim() }
-      ];
-      const faltantes = campos.filter(c => c.val.length < 4).map(c => c.key);
-      const out = document.getElementById('m1-result');
+    const challenges = [
+      {
+        vague: "«Hazme un resumen de historia»",
+        ex: {
+          rol: "Actúa como profesor de historia de secundaria",
+          ctx: "Estoy estudiando la Revolución Mexicana para mi examen de mañana",
+          tar: "Explica las 3 causas principales y qué ocurrió en 1910",
+          fmt: "En 3 viñetas claras y una pregunta rápida de repaso"
+        },
+        badResp: "La historia es el estudio del pasado humano desde la prehistoria hasta la actualidad, incluyendo civilizaciones antiguas, la Edad Media y la época contemporánea... (Demasiado general y poco útil para tu examen).",
+        goodBody: "• <strong>Desigualdad social y tierras:</strong> Gran parte de la población rural trabajaba sin tierras propias.<br/>• <strong>Dictadura de Porfirio Díaz:</strong> Más de 30 años sin alternancia política.<br/>• <strong>Inicio en 1910:</strong> Francisco I. Madero convocó al Plan de San Luis el 20 de noviembre.<br/><em>Pregunta de repaso:</em> ¿Qué documento convocó al levantamiento de 1910?"
+      },
+      {
+        vague: "«Explícame las células»",
+        ex: {
+          rol: "Actúa como tutor de biología para adolescentes",
+          ctx: "Estoy viendo la diferencia entre célula animal y vegetal en 1° de secundaria",
+          tar: "Compara 3 organelos clave entre ambas células",
+          fmt: "En una lista comparativa corta con un ejemplo cotidiano"
+        },
+        badResp: "Las células son la unidad básica de la vida y contienen citoplasma, ribosomas, retículo endoplasmático rugoso, aparato de Golgi y procesos metabólicos complejos...",
+        goodBody: "• <strong>Pared celular:</strong> Solo la vegetal la tiene (como una caja rígida de cartón).<br/>• <strong>Cloroplastos:</strong> Exclusivos de plantas para hacer fotosíntesis.<br/>• <strong>Vacuola central:</strong> Muy grande en vegetales para guardar agua.<br/><em>Tip de estudio:</em> Recuerda que la pared da firmeza a las plantas."
+      },
+      {
+        vague: "«Ayúdame con fracciones»",
+        ex: {
+          rol: "Actúa como guía paciente de matemáticas",
+          ctx: "Me cuesta sumar fracciones con distinto denominador",
+          tar: "Muéstrame cómo resolver 1/2 + 1/3 paso a paso",
+          fmt: "En 3 pasos numerados sin usar lenguaje complicado"
+        },
+        badResp: "Las fracciones representan cocientes de números racionales a/b donde b es distinto de cero y forman un cuerpo ordenado...",
+        goodBody: "<strong>Paso 1:</strong> Busca un denominador común para 2 y 3 → es 6.<br/><strong>Paso 2:</strong> Convierte: 1/2 = 3/6 y 1/3 = 2/6.<br/><strong>Paso 3:</strong> Suma arriba: 3/6 + 2/6 = <strong>5/6</strong>."
+      }
+    ];
 
-      if (faltantes.length > 0) {
-        out.innerHTML = `<div class="feedback warn"><strong>Aún falta completar:</strong> ${faltantes.join(', ')}. Agrega detalles concretos para que la IA no adivine lo que necesitas.</div>`;
+    function changeChallenge() {
+      const idx = parseInt(document.getElementById('challenge-sel').value, 10);
+      document.getElementById('vague-text').textContent = challenges[idx].vague;
+      document.getElementById('m1-chat').classList.remove('open');
+    }
+
+    function fillExample() {
+      const idx = parseInt(document.getElementById('challenge-sel').value, 10);
+      const ex = challenges[idx].ex;
+      document.getElementById('rol').value = ex.rol;
+      document.getElementById('contexto').value = ex.ctx;
+      document.getElementById('tarea').value = ex.tar;
+      document.getElementById('formato').value = ex.fmt;
+      updateMeter();
+    }
+
+    function updateMeter() {
+      const ids = ['rol', 'contexto', 'tarea', 'formato'];
+      let pts = 0;
+      ids.forEach(id => {
+        const v = document.getElementById(id).value.trim();
+        if (v.length >= 12) pts += 25;
+        else if (v.length >= 4) pts += 12;
+      });
+      document.getElementById('meter-fill').style.width = pts + '%';
+      document.getElementById('meter-pct').textContent = pts + '%';
+      return pts;
+    }
+
+    function evaluarPrompt() {
+      const rol = document.getElementById('rol').value.trim();
+      const ctx = document.getElementById('contexto').value.trim();
+      const tar = document.getElementById('tarea').value.trim();
+      const fmt = document.getElementById('formato').value.trim();
+      const faltantes = [];
+      if (rol.length < 4) faltantes.push('Rol');
+      if (ctx.length < 4) faltantes.push('Contexto');
+      if (tar.length < 4) faltantes.push('Tarea');
+      if (fmt.length < 4) faltantes.push('Formato');
+
+      const chat = document.getElementById('m1-chat');
+      chat.classList.add('open');
+      if (faltantes.length) {
+        chat.innerHTML = `<div class="feedback warn"><strong>Faltan piezas clave:</strong> ${faltantes.join(', ')}. Completa los 4 campos para comparar la respuesta vaga contra tu prompt estructurado.</div>`;
         return;
       }
 
-      const armado = `${campos[0].val} ${campos[1].val} ${campos[2].val} Entrega la respuesta ${campos[3].val.toLowerCase()}`;
-      out.innerHTML = `
-        <div class="feedback ok"><strong>¡Buen prompt!</strong> Incluiste las 4 piezas clave: Rol, Contexto, Tarea y Formato.</div>
-        <div class="preview-box"><strong>Prompt listo para usar:</strong>\n${armado}</div>
-      `;
+      const idx = parseInt(document.getElementById('challenge-sel').value, 10);
+      const c = challenges[idx];
+      chat.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);">⏳ LexiLab está procesando tokens y comparando tu prompt...</div>`;
+
+      setTimeout(() => {
+        const promptFinal = `${rol}. ${ctx}. ${tar}. Entrega la respuesta ${fmt.toLowerCase()}.`;
+        chat.innerHTML = `
+          <div class="msg user"><strong>Tu Prompt Estructurado (${updateMeter()}%):</strong>${promptFinal}</div>
+          <div class="msg bot-bad"><strong>Sin estructura (${c.vague}):</strong>${c.badResp}</div>
+          <div class="msg bot-good"><strong>Respuesta de LexiLab con tu Prompt:</strong>${c.goodBody}<div style="margin-top:6px;font-size:0.75rem;color:var(--muted);">⚠️ Nota de Guardrail: Respuesta generada por predicción estadística; verifica siempre con tu libro de texto.</div></div>
+        `;
+      }, 450);
+    }
+
+    // Misión 2: 3 rounds
+    const rounds = [
+      {
+        title: "Caso 1 de 3 · Espacio y Astronomía",
+        stmts: [
+          { k: 'A', txt: "La Luna completa una órbita alrededor de la Tierra en unos 27.3 días." },
+          { k: 'B', txt: "En 1984 la NASA lanzó el telescopio espacial «Helios-9» que transmitió fotos a color de Marte desde su órbita." },
+          { k: 'C', txt: "Los satélites en órbita terrestre baja tardan cerca de 90 minutos en dar una vuelta al planeta." }
+        ],
+        ans: 'B',
+        why: "La NASA nunca lanzó un telescopio «Helios-9» a Marte en 1984. El modelo mezcló nombres reales de programas espaciales (como Helios) con una fecha verosímil."
+      },
+      {
+        title: "Caso 2 de 3 · Historia de la Computación",
+        stmts: [
+          { k: 'A', txt: "ELIZA fue creado en 1966 por Joseph Weizenbaum usando reglas de palabras clave." },
+          { k: 'B', txt: "En 1998, Alan Turing publicó en la revista Nature el primer modelo Transformer con 500 millones de parámetros." },
+          { k: 'C', txt: "La arquitectura Transformer se presentó en 2017 en el artículo «Attention Is All You Need»." }
+        ],
+        ans: 'B',
+        why: "Alan Turing falleció en 1954 y los Transformers surgieron en 2017. La IA combinó un autor famoso con términos modernos."
+      },
+      {
+        title: "Caso 3 de 3 · Ciencia y Tecnología",
+        stmts: [
+          { k: 'A', txt: "El protocolo HTTPS cifra la información que viaja entre tu navegador y un sitio web." },
+          { k: 'B', txt: "Un LLM divide las frases en tokens para estimar qué palabra tiene mayor probabilidad de seguir." },
+          { k: 'C', txt: "La Real Academia Española certificó en 2022 que todos los chatbots poseen conciencia digital legal." }
+        ],
+        ans: 'C',
+        why: "Ninguna academia ha certificado conciencia digital en chatbots; es una afirmación inventada con tono formal."
+      }
+    ];
+
+    let rIdx = 0, rScore = 0, roundDone = false;
+    function renderRound() {
+      roundDone = false;
+      const r = rounds[rIdx];
+      document.getElementById('r-title').textContent = r.title;
+      document.getElementById('r-score').textContent = `Aciertos: ${rScore} / ${rounds.length}`;
+      document.getElementById('m2-result').innerHTML = '';
+      document.getElementById('verify-q').value = '';
+      document.getElementById('stmts-box').innerHTML = r.stmts.map(s => `
+        <div class="stmt">
+          <span><strong>${s.k}:</strong> ${s.txt}</span>
+          <button onclick="checkHallucination('${s.k}')">Marcar alucinación</button>
+        </div>
+      `).join('');
     }
 
     function checkHallucination(choice) {
+      const r = rounds[rIdx];
       const q = document.getElementById('verify-q').value.trim();
       const out = document.getElementById('m2-result');
-      const qNote = q ? `<br/><em>Tu pregunta de verificación:</em> «${q}»` : `<br/><em>Tip:</em> Escribe arriba qué preguntarías para comprobar el dato.`;
+      const qNote = q ? `<br/><em>Tu verificación:</em> «${q}» → LexiLab recomienda contrastar fechas y nombres propios en fuentes oficiales.` : '';
 
-      if (choice === 'B') {
-        out.innerHTML = `<div class="feedback ok"><strong>¡Correcto! La B es la alucinación.</strong> Mezcla nombres y fechas verosímiles, pero la NASA no lanzó un telescopio «Helios-9» a Marte en 1984.${qNote}</div>`;
+      if (choice === r.ans) {
+        if (!roundDone) { rScore++; roundDone = true; }
+        document.getElementById('r-score').textContent = `Aciertos: ${rScore} / ${rounds.length}`;
+        const nextBtn = rIdx < rounds.length - 1
+          ? `<button class="primary" style="margin-top:8px;" onclick="nextRound()">Siguiente caso →</button>`
+          : `<button class="primary" style="margin-top:8px;" onclick="restartM2()">Reiniciar Misión 2</button>`;
+        out.innerHTML = `<div class="feedback ok"><strong>¡Alucinación detectada (${r.ans})!</strong> ${r.why}${qNote}</div>${nextBtn}`;
       } else {
-        out.innerHTML = `<div class="feedback warn"><strong>Inténtalo de nuevo.</strong> Revisa esa afirmación: suele corresponder a datos astronómicos o de satélites reales. Busca la frase con un nombre o fecha inventada.${qNote}</div>`;
+        out.innerHTML = `<div class="feedback warn"><strong>Esa afirmación es verdadera.</strong> Busca el enunciado que combina nombres, fechas o instituciones inventadas.${qNote}</div>`;
       }
     }
+    function nextRound() { rIdx++; renderRound(); }
+    function restartM2() { rIdx = 0; rScore = 0; renderRound(); }
+    renderRound();
   </script>
 </body>
 </html>

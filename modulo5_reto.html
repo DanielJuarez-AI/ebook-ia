@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reto: ¿Mito, Hecho o Alucinación?</title>
+  <title>Módulo 5 · Reto: ¿Mito, Hecho o Alucinación?</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -21,19 +21,20 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
     }
     .app {
-      max-width: 780px;
+      max-width: 800px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-top: 5px solid var(--amber);
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
     }
     .header {
       display: flex;
@@ -41,10 +42,10 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .dim {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       background: var(--amber-soft);
       color: #92400e;
@@ -52,13 +53,26 @@
       border-radius: 999px;
       border: 1px solid #fde68a;
     }
-    .score { font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+    .score { font-weight: 700; font-size: 0.86rem; color: var(--muted); }
+    .prog-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--amber);
+      transition: width 0.25s;
+    }
     .case-box {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       line-height: 1.5;
       margin-bottom: 12px;
     }
@@ -72,17 +86,18 @@
       background: #fff;
       font-weight: 700;
       cursor: pointer;
+      font-size: 0.9rem;
     }
     .btns button:hover { background: var(--amber-soft); border-color: var(--amber); }
     .fb {
       margin-top: 12px;
       padding: 12px 14px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.45;
     }
-    .ok { background: var(--ok-bg); color: var(--ok); }
-    .bad { background: var(--bad-bg); color: var(--bad); }
+    .ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #fecaca; }
     .next {
       margin-top: 10px;
       background: var(--amber);
@@ -93,52 +108,97 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .summary { display: none; }
+    .summary.open { display: block; }
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .dim-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .dim-card strong { display: block; font-size: 0.85rem; margin-bottom: 4px; }
+    .cert-box {
+      border: 2px dashed var(--amber);
+      background: var(--amber-soft);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .cert-box input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      width: 240px;
+      max-width: 100%;
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="header">
-      <span class="dim" id="q-dim">Dimensión</span>
-      <span class="score" id="q-score">Aciertos: 0 / 3</span>
+    <div id="quiz-view">
+      <div class="header">
+        <span class="dim" id="q-dim">Dimensión</span>
+        <span class="score" id="q-score">Aciertos: 0 / 9</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="case-box" id="q-text"></div>
+      <div class="btns">
+        <button onclick="answer('Mito')">🔮 Mito</button>
+        <button onclick="answer('Hecho')">✅ Hecho</button>
+        <button onclick="answer('Alucinación')">🌀 Alucinación</button>
+      </div>
+      <div id="q-fb"></div>
     </div>
-    <div class="case-box" id="q-text"></div>
-    <div class="btns" id="q-btns">
-      <button onclick="answer('Mito')">Mito</button>
-      <button onclick="answer('Hecho')">Hecho</button>
-      <button onclick="answer('Alucinación')">Alucinación</button>
+
+    <div class="summary" id="summary-view">
+      <h2 style="margin:0 0 6px;">Resultado Integral por Dimensión</h2>
+      <p style="margin:0;font-size:0.9rem;color:var(--muted);" id="final-msg"></p>
+      <div class="dim-grid" id="dim-grid"></div>
+      <div class="cert-box">
+        <div style="font-weight:800;font-size:0.95rem;margin-bottom:6px;">🎓 Constancia de E-Book Completado</div>
+        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <input id="stu-name" type="text" placeholder="Escribe tu nombre completo..." />
+          <button class="next" style="margin-top:0;" onclick="genCert()">Generar constancia</button>
+        </div>
+        <div id="cert-out" style="margin-top:10px;"></div>
+      </div>
+      <button class="next" onclick="restartAll()">Volver a intentar el reto</button>
     </div>
-    <div id="q-fb"></div>
   </div>
 
   <script>
     const items = [
-      {
-        dim: "Dimensión Declarativa · Saber Qué",
-        text: "Un LLM divide el texto en unidades llamadas tokens y calcula probabilidades para predecir la siguiente secuencia en lugar de «entender» como un ser humano.",
-        ans: "Hecho",
-        exp: "Hecho: los LLMs operan sobre tokens, ventana de contexto y distribuciones de probabilidad."
-      },
-      {
-        dim: "Dimensión Procedimental · Saber Cómo",
-        text: "Un chatbot afirma con total seguridad que «el Tratado de Versalles se firmó en 1945 en Tokio para dar fin a la Primera Guerra Mundial».",
-        ans: "Alucinación",
-        exp: "Alucinación: combina datos reales con un año y lugar falsos (fue en 1919 en Versalles, Francia)."
-      },
-      {
-        dim: "Dimensión Actitudinal · Saber Ser",
-        text: "«Si un modelo de IA responde en segundos, significa que tiene conciencia propia y nunca necesita que verifiques sus datos».",
-        ans: "Mito",
-        exp: "Mito: la rapidez de generación no equivale a conciencia ni garantiza exactitud sin verificación."
-      }
+      // Declarativa
+      { key: "dec", dim: "Dimensión Declarativa · Saber Qué", text: "Un LLM divide el texto en unidades llamadas tokens y calcula probabilidades para predecir la siguiente secuencia en lugar de «entender» como un ser humano.", ans: "Hecho", exp: "Los LLMs operan sobre tokens, ventana de contexto y distribuciones de probabilidad." },
+      { key: "dec", dim: "Dimensión Declarativa · Saber Qué", text: "ELIZA (1966) ya utilizaba redes neuronales Transformer para aprender de cada conversación con los usuarios.", ans: "Mito", exp: "ELIZA funcionaba con reglas rígidas y coincidencia de palabras clave; los Transformers surgieron en 2017." },
+      { key: "dec", dim: "Dimensión Declarativa · Saber Qué", text: "Un chatbot afirma con seguridad que «Joseph Weizenbaum inventó los Transformers en 1966 en la Universidad de Oxford».", ans: "Alucinación", exp: "Mezcla un autor real (Weizenbaum, 1966, creador de ELIZA en el MIT) con una arquitectura y universidad falsas." },
+      // Procedimental
+      { key: "pro", dim: "Dimensión Procedimental · Saber Cómo", text: "Definir Rol, Contexto, Tarea y Formato en un prompt ayuda a que la IA entregue respuestas mucho más claras y útiles para estudiar.", ans: "Hecho", exp: "Estructurar esas 4 piezas reduce la ambigüedad y guía mejor la generación del modelo." },
+      { key: "pro", dim: "Dimensión Procedimental · Saber Cómo", text: "Un asistente de IA cita textualmente: «El Tratado de Versalles se firmó en 1945 en Tokio para dar fin a la Primera Guerra Mundial».", ans: "Alucinación", exp: "Combina un hecho real con año y lugar inventados (fue en 1919 en Versalles, Francia)." },
+      { key: "pro", dim: "Dimensión Procedimental · Saber Cómo", text: "Si escribes un prompt de 3 palabras como «hazme mi tarea», la IA adivinará exactamente tu grado escolar y formato sin equivocarse.", ans: "Mito", exp: "Los prompts vagos producen respuestas genéricas porque el modelo no conoce tu contexto ni meta." },
+      // Actitudinal
+      { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "«Si un modelo de IA responde en segundos, significa que tiene conciencia propia y nunca necesita que verifiques sus datos».", ans: "Mito", exp: "La rapidez de generación no equivale a conciencia ni garantiza exactitud sin verificación." },
+      { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "Nunca debes compartir contraseñas, dirección, teléfono ni datos personales de compañeros en un chatbot público.", ans: "Hecho", exp: "Cuidar tu identidad digital y la de los demás es una regla básica de seguridad con IA." },
+      { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "La IA asegura que «según la Ley Digital Escolar 2025, está permitido copiar y pegar ensayos completos sin citar ni revisar».", ans: "Alucinación", exp: "Inventa una supuesta ley para respaldar una práctica contraria a la honestidad académica." }
     ];
 
     let i = 0, score = 0, answered = false;
+    const dimScores = { dec: 0, pro: 0, act: 0 };
 
     function renderQ() {
       answered = false;
       const item = items[i];
       document.getElementById('q-dim').textContent = `${item.dim} (${i + 1}/${items.length})`;
       document.getElementById('q-score').textContent = `Aciertos: ${score} / ${items.length}`;
+      document.getElementById('prog-fill').style.width = `${(i / items.length) * 100}%`;
       document.getElementById('q-text').textContent = item.text;
       document.getElementById('q-fb').innerHTML = '';
     }
@@ -148,9 +208,9 @@
       answered = true;
       const item = items[i];
       const correct = choice === item.ans;
-      if (correct) score++;
+      if (correct) { score++; dimScores[item.key]++; }
       document.getElementById('q-score').textContent = `Aciertos: ${score} / ${items.length}`;
-      const btnLabel = i < items.length - 1 ? "Siguiente caso →" : "Reiniciar reto";
+      const btnLabel = i < items.length - 1 ? "Siguiente caso →" : "Ver resultado final →";
       document.getElementById('q-fb').innerHTML = `
         <div class="fb ${correct ? 'ok' : 'bad'}">
           <strong>${correct ? '¡Correcto!' : 'Respuesta: ' + item.ans}</strong> — ${item.exp}
@@ -161,7 +221,44 @@
 
     function nextQ() {
       if (i < items.length - 1) { i++; renderQ(); }
-      else { i = 0; score = 0; renderQ(); }
+      else showSummary();
+    }
+
+    function showSummary() {
+      document.getElementById('quiz-view').style.display = 'none';
+      document.getElementById('summary-view').classList.add('open');
+      document.getElementById('final-msg').textContent = `Obtuviste ${score} de ${items.length} aciertos totales (${Math.round((score / items.length) * 100)}%).`;
+      const labels = [
+        { k: 'dec', name: 'Declarativa (Saber Qué)' },
+        { k: 'pro', name: 'Procedimental (Saber Cómo)' },
+        { k: 'act', name: 'Actitudinal (Saber Ser)' }
+      ];
+      document.getElementById('dim-grid').innerHTML = labels.map(l => `
+        <div class="dim-card">
+          <strong>${l.name}</strong>
+          <div style="font-size:1.2rem;font-weight:800;color:var(--amber);">${dimScores[l.k]} / 3</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${dimScores[l.k] === 3 ? 'Dominado' : 'Repasa este módulo'}</div>
+        </div>
+      `).join('');
+    }
+
+    function genCert() {
+      const name = document.getElementById('stu-name').value.trim() || 'Estudiante';
+      document.getElementById('cert-out').innerHTML = `
+        <div style="background:#fff;border:1px solid #fde68a;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-size:0.75rem;color:#92400e;font-weight:700;">UNIVERSIDAD IBEROAMERICANA LEÓN · E-BOOK INTERACTIVO</div>
+          <div style="font-size:1.05rem;font-weight:800;margin:4px 0;">${name}</div>
+          <div style="font-size:0.82rem;color:#475569;">Completó «Inteligencia Artificial Conversacional: De las Reglas a los Modelos de Lenguaje» con ${score}/${items.length} aciertos.</div>
+        </div>
+      `;
+    }
+
+    function restartAll() {
+      i = 0; score = 0; dimScores.dec = 0; dimScores.pro = 0; dimScores.act = 0;
+      document.getElementById('summary-view').classList.remove('open');
+      document.getElementById('quiz-view').style.display = 'block';
+      document.getElementById('cert-out').innerHTML = '';
+      renderQ();
     }
 
     renderQ();

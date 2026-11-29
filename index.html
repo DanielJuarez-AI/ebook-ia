@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Book IA Conversacional · Hub de Conexiones</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: var(--cyan);
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .card h2 { margin: 0; font-size: 1.02rem; }
+    .card p { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+    .url-box {
+      font-family: ui-monospace, monospace;
+      font-size: 0.72rem;
+      background: #0f172a;
+      padding: 7px 9px;
+      border-radius: 8px;
+      color: #cbd5e1;
+      word-break: break-all;
+      border: 1px solid var(--border);
+    }
+    .actions { display: flex; gap: 8px; }
+    a.btn, button.btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    a.open { background: var(--cyan); color: #0f172a; }
+    button.copy { background: #334155; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>IA Conversacional: De las Reglas a los Modelos de Lenguaje</h1>
+    <div class="sub">Universidad Iberoamericana León · Hub de widgets interactivos para incrustar en Book Creator (<code>+ &gt; Media &gt; Embed</code>)</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    const base = "https://danieljuarez-ai.github.io/ebook-ia/";
+    const items = [
+      { tag: "CONEXIÓN 1 · Pág. 2", title: "Módulo 1: Infografía + Cápsula de Voz", desc: "Línea evolutiva clicable (ELIZA, PLN, Transformers), comparador en vivo y cápsula narrada.", file: "modulo1_infografia_voz.html" },
+      { tag: "CONEXIÓN 2 · Pág. 2", title: "RA 1: Línea del Tiempo 3D (WebAR)", desc: "Espacio 3D interactivo con cámara RA, audio guía y código QR para celular.", file: "ra1_linea_tiempo_3d.html" },
+      { tag: "CONEXIÓN 3 · Pág. 3", title: "Módulo 2: Microvideo + Flujo de Tokens", desc: "Microlección animada con voz + simulador en vivo de tokenización, temperatura y probabilidad.", file: "modulo2_flujo_tokens.html" },
+      { tag: "CONEXIÓN 4 · Pág. 3", title: "RA 2: Viaje de un Prompt en 3D", desc: "Visualización 3D del viaje de un prompt por 4 capas + cámara RA y marcador QR.", file: "ra2_viaje_prompt_3d.html" },
+      { tag: "CONEXIÓN 5 · Pág. 4", title: "Módulo 3: LexiLab (Misiones 1 y 2)", desc: "Constructor de prompts con medidor de calidad, simulación Antes/Después y 3 casos de alucinaciones.", file: "modulo3_lexilab.html" },
+      { tag: "CONEXIÓN 6 · Pág. 5", title: "Módulo 4: Escudo de Datos y Ética", desc: "Simulador de 4 dilemas éticos + detector interactivo de datos sensibles (PII).", file: "modulo4_escudo_etica.html" },
+      { tag: "CONEXIÓN 7 · Pág. 6", title: "Módulo 5: Reto Final (9 casos)", desc: "Autoevaluación por las 3 dimensiones del conocimiento con reporte y constancia.", file: "modulo5_reto.html" }
+    ];
+
+    document.getElementById('grid').innerHTML = items.map(it => {
+      const full = base + it.file;
+      return `
+        <div class="card">
+          <div>
+            <span class="tag">${it.tag}</span>
+            <h2 style="margin-top:8px;">${it.title}</h2>
+            <p style="margin-top:4px;">${it.desc}</p>
+          </div>
+          <div>
+            <div class="url-box">${full}</div>
+            <div class="actions" style="margin-top:8px;">
+              <a class="btn open" href="${it.file}" target="_blank">Abrir vista</a>
+              <button class="btn copy" onclick="copyUrl('${full}', this)">Copiar URL</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    function copyUrl(url, btn) {
+      navigator.clipboard.writeText(url);
+      const old = btn.textContent;
+      btn.textContent = "¡Copiado!";
+      setTimeout(() => btn.textContent = old, 1400);
+    }
+  </script>
+</body>
+</html>
