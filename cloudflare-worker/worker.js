@@ -1,5 +1,6 @@
 // Cloudflare Worker (zero dependencies) — Proxy seguro para Gemini API + Guardrails LexiLab
-const ALLOWED_MODELS = new Set(["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"]);
+const ALLOWED_MODELS = new Set(["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"]);
+const FALLBACK_CHAIN = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 30;
 const rateBuckets = new Map();
@@ -143,20 +144,26 @@ export default {
     };
 
     try {
+      const candidates = [requestedModel, ...FALLBACK_CHAIN.filter(m => m !== requestedModel)];
       let usedModel = requestedModel;
-      let resp = await callGoogleGemini(apiKey, usedModel, payload);
-      if (resp.status === 404 && usedModel !== "gemini-3.8-flash") {
-        usedModel = "gemini-3.8-flash";
-        resp = await callGoogleGemini(apiKey, usedModel, payload);
+      let resp = null;
+      let data = null;
+
+      for (const m of candidates) {
+        usedModel = m;
+        resp = await callGoogleGemini(apiKey, m, payload);
+        data = await resp.json();
+        if (resp.ok) break;
+        if (![404, 429, 500, 502, 503].includes(resp.status)) break;
       }
 
-      const data = await resp.json();
-      if (!resp.ok) {
+      if (!resp || !resp.ok) {
+        const status = resp ? (resp.status >= 400 && resp.status < 500 ? resp.status : 502) : 502;
         return new Response(JSON.stringify({
           ok: false,
-          error: data?.error?.message || `Error HTTP ${resp.status} de Gemini`
+          error: data?.error?.message || `Error HTTP ${status} de Gemini`
         }), {
-          status: resp.status >= 400 && resp.status < 500 ? resp.status : 502,
+          status,
           headers: { ...cors, "Content-Type": "application/json" }
         });
       }

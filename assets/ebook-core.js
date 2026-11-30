@@ -238,9 +238,9 @@
           <div class="eia-field">
             <label for="eia-model-select">Modelo de Gemini</label>
             <select id="eia-model-select">
-              <option value="gemini-3.8-flash">gemini-3.8-flash (Rápido y recomendado)</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Recomendado)</option>
+              <option value="gemini-3.6-flash">gemini-3.6-flash (Respaldo rápido)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Alta disponibilidad)</option>
             </select>
           </div>
 
