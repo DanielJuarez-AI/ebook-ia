@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RA 1 · Línea del Tiempo 3D (WebAR)</title>
-  <link rel="stylesheet" href="assets/ebook-ui.css" />
   <style>
     :root {
       --bg: #0b1120;
@@ -18,12 +17,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-=======
-      padding: 10px 0 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       background: var(--bg);
       color: var(--ink);
       overflow-x: hidden;
@@ -32,13 +26,8 @@
       position: relative;
       width: 100%;
       height: 440px;
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       background: radial-gradient(circle at 50% 35%, #1e293b 0%, #070b14 100%);
-=======
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       overflow: hidden;
-      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
     video#ar-cam {
@@ -92,36 +81,12 @@
       font-size: 0.77rem;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
     }
     .hud-btn.active {
       background: var(--accent);
       color: #0f172a;
       border-color: var(--accent);
     }
-    .hud-notice {
-      position: absolute;
-      top: 56px;
-      left: 12px;
-      right: 12px;
-      max-width: 540px;
-      margin: 0 auto;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid #f59e0b;
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.78rem;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      z-index: 5;
-    }
-    .hud-notice.open { display: flex; }
     .hud-bottom {
       position: absolute;
       bottom: 12px;
@@ -145,36 +110,13 @@
       cursor: pointer;
     }
     .node-btn.active {
-      background: var(--k, var(--cyan));
+      background: var(--cyan);
       color: #0f172a;
-      border-color: var(--k, var(--cyan));
+      border-color: var(--cyan);
     }
-    .fallback-2d {
-      display: none;
-      max-width: 820px;
-      margin: 12px auto 0;
-      padding: 0 16px;
-      gap: 10px;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    }
-    .fallback-2d.open { display: grid; }
-    .card-2d {
-      background: #1e293b;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .card-2d.active { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
-    .card-2d h4 { margin: 0 0 6px; font-size: 0.92rem; color: var(--cyan); }
-    .card-2d p { margin: 0 0 8px; font-size: 0.8rem; color: #cbd5e1; line-height: 1.4; }
     .info-panel {
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       max-width: 840px;
       margin: 0 auto;
-=======
-      max-width: 820px;
-      margin: 10px auto 0;
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       padding: 14px 16px;
     }
     .info-row {
@@ -183,19 +125,10 @@
       align-items: flex-start;
       gap: 14px;
       flex-wrap: wrap;
-      border-left: 4px solid var(--k, var(--cyan));
-      background: rgba(30, 41, 59, 0.55);
-      border-radius: 12px;
-      transition: border-color 0.25s;
     }
     .info-text { flex: 1; min-width: 240px; }
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
     .info-text h3 { margin: 0 0 4px; font-size: 1rem; color: var(--cyan); }
     .info-text p { margin: 0; font-size: 0.86rem; line-height: 1.48; color: #cbd5e1; }
-=======
-    .info-text h3 { margin: 0 0 4px; font-size: 1rem; color: var(--k, var(--cyan)); }
-    .info-text p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: #cbd5e1; }
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
     .audio-btn {
       background: var(--accent);
       color: #0f172a;
@@ -247,12 +180,10 @@
   </style>
 </head>
 <body>
-  <main>
-    <div class="stage" id="stage">
-      <video id="ar-cam" autoplay playsinline muted></video>
-      <canvas id="scene" aria-label="Escena 3D interactiva de la línea del tiempo de IA"></canvas>
+  <div class="stage">
+    <video id="ar-cam" autoplay playsinline muted></video>
+    <canvas id="scene"></canvas>
 
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
     <div class="hud-top">
       <span class="pill">CONEXIÓN 2 · RA 1: Línea del Tiempo 3D</span>
       <div class="btn-row">
@@ -283,41 +214,6 @@
       <strong>Referencias (APA 7):</strong> Realidad Aumentada Web basada en la integración en tiempo real de objetos 3D (Azuma, 1997); hitos históricos de ELIZA (Weizenbaum, 1966) y Transformers (Vaswani et al., 2017).
     </div>
   </div>
-=======
-      <div class="hud-top">
-        <span class="pill">CONEXIÓN 2 · RA 1: Línea del Tiempo 3D (1/3)</span>
-        <div class="btn-row">
-          <button type="button" class="hud-btn" id="cam-btn" onclick="toggleAR()">📷 Activar Cámara RA</button>
-          <button type="button" class="hud-btn" onclick="openQR()">📱 Código QR</button>
-          <button type="button" class="hud-btn" id="view2d-btn" onclick="toggle2D()">📋 Vista 2D</button>
-          <a class="hud-btn" href="CONEXION_2.html" target="_blank" rel="noopener">↗ Pantalla completa</a>
-        </div>
-      </div>
-
-      <div class="hud-notice" id="cam-notice" role="status">
-        <span>Para activar la cámara RA dentro de Book Creator, abre la vista en pantalla completa o concede permiso de cámara.</span>
-        <button type="button" class="hud-btn" onclick="document.getElementById('cam-notice').classList.remove('open')">Cerrar</button>
-      </div>
-
-      <div class="hud-bottom">
-        <button type="button" class="node-btn active" onclick="focusNode(0)">1966 · ELIZA</button>
-        <button type="button" class="node-btn" onclick="focusNode(1)">2011 · PLN Estadístico</button>
-        <button type="button" class="node-btn" onclick="focusNode(2)">2017+ · Transformers</button>
-        <button type="button" class="node-btn" onclick="resetOverview()">🔭 Vista general</button>
-      </div>
-    </div>
-
-    <div class="fallback-2d" id="fallback-2d" aria-label="Vista 2D accesible de hitos"></div>
-
-    <div class="info-panel">
-      <div class="info-text" aria-live="polite">
-        <h3 id="node-title">1966 · ELIZA (Modelo 3D: Cubo de Reglas)</h3>
-        <p id="node-desc">Arrastra el espacio 3D o toca cualquier figura (también puedes usar flechas ← →). ELIZA representaba un árbol rígido de reglas IF-THEN sin memoria ni comprensión real.</p>
-      </div>
-      <button type="button" class="audio-btn" id="guide-btn" onclick="speakNode()">🔊 Audio Guía 3D</button>
-    </div>
-  </main>
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
 
   <div class="qr-modal" id="qr-modal" onclick="if(event.target===this)closeQR()">
     <div class="qr-card">
@@ -325,33 +221,20 @@
       <div style="font-size:0.78rem;color:#475569;margin-top:4px;">Apunta la cámara de tu celular para lanzar la Línea del Tiempo 3D en WebAR.</div>
       <img id="qr-img" alt="Código QR WebAR RA 1" />
       <div style="font-size:0.72rem;color:#64748b;word-break:break-all;" id="qr-url"></div>
-      <button type="button" class="qr-close" onclick="closeQR()">Cerrar</button>
+      <button class="qr-close" onclick="closeQR()">Cerrar</button>
     </div>
   </div>
 
-  <script src="assets/config.js"></script>
-  <script src="assets/gemini-client.js"></script>
-  <script src="assets/voice-narrator.js"></script>
-  <script src="assets/ebook-core.js"></script>
   <script>
-    const esc = EbookIA.escapeHtml;
     const nodes = [
       {
         year: "1966",
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
         title: "1966 · ELIZA (Modelo 3D: Terminal de Reglas)",
         desc: "Arrastra el espacio 3D o haz clic sobre cualquier figura. ELIZA simulaba diálogo buscando palabras clave y devolviendo plantillas fijas sin aprender (Weizenbaum, 1966).",
         audio: "Año 1966: ELIZA. Fue el primer programa conversacional histórico. Funcionaba como un cubo de reglas rígidas que repetía plantillas usando palabras clave, sin entender el contexto.",
         color: "#22c55e",
         fill: "rgba(34, 197, 94, 0.22)",
         x: -2.25, y: 0.15, z: 0,
-=======
-        title: "1966 · ELIZA (Modelo 3D: Cubo de Reglas)",
-        desc: "Arrastra el espacio 3D o toca cualquier figura. ELIZA usaba un cubo rígido de reglas IF-THEN: buscaba palabras clave y respondía con plantillas fijas.",
-        audio: "Año 1966: ELIZA. Fue el primer chatbot histórico. Funcionaba como un cubo de reglas rígidas que repetía frases usando palabras clave, sin entender el contexto.",
-        color: "#38bdf8",
-        x: -2.2, y: 0.2, z: 0,
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
         shape: "cube"
       },
       {
@@ -377,29 +260,11 @@
     ];
 
     let activeIdx = 0;
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
     let rotY = 0.22, rotX = 0.18, targetRotY = 0.22;
     let zoom = 1.0, autoSpin = true;
     let dragging = false, moved = false, lastX = 0, lastY = 0;
     let t = 0;
     let screenCenters = [];
-=======
-    const exploredNodes = new Set([0]);
-    let ra1Completed = false;
-    let rotY = 0.25, rotX = 0.15;
-    let targetRotY = 0.25, targetRotX = 0.15;
-    let camZoom = 1.0, targetZoom = 1.0;
-    let dragging = false, movedDist = 0, lastX = 0, lastY = 0;
-    let t = 0;
-    const projectedHits = [];
-
-    const particles = Array.from({ length: 34 }, () => ({
-      x: (Math.random() - 0.5) * 7.5,
-      y: (Math.random() - 0.5) * 3.5,
-      z: (Math.random() - 0.5) * 4.0,
-      sp: 0.4 + Math.random() * 0.8
-    }));
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
 
     const canvas = document.getElementById('scene');
     const ctx = canvas.getContext('2d');
@@ -414,29 +279,19 @@
     resize();
 
     canvas.addEventListener('pointerdown', e => {
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       dragging = true; moved = false;
-=======
-      dragging = true;
-      movedDist = 0;
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       lastX = e.clientX; lastY = e.clientY;
     });
     window.addEventListener('pointermove', e => {
       if (!dragging) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
-=======
-      movedDist += Math.hypot(dx, dy);
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       targetRotY += dx * 0.008;
       rotX = Math.max(-0.85, Math.min(0.85, rotX + dy * 0.006));
       lastX = e.clientX; lastY = e.clientY;
     });
     window.addEventListener('pointerup', e => {
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       if (dragging && !moved) {
         const r = canvas.getBoundingClientRect();
         const cx = e.clientX - r.left;
@@ -458,34 +313,10 @@
       btn.textContent = autoSpin ? '⏸ Giro' : '▶ Giro';
       btn.classList.toggle('active', !autoSpin);
     }
-=======
-      if (!dragging) return;
-      dragging = false;
-      if (movedDist < 7) {
-        const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        for (let i = 0; i < projectedHits.length; i++) {
-          const hit = projectedHits[i];
-          if (hit && Math.hypot(px - hit.sx, py - hit.sy) <= hit.r) {
-            focusNode(i);
-            break;
-          }
-        }
-      }
-    });
-
-    window.addEventListener('keydown', e => {
-      if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-      if (e.key === 'ArrowRight') focusNode((activeIdx + 1) % nodes.length);
-      if (e.key === 'ArrowLeft') focusNode((activeIdx - 1 + nodes.length) % nodes.length);
-    });
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
 
     function project(x, y, z, w, h) {
       const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       const x1 = x * cosY - z * sinY;
       const z1 = z * cosY + x * sinY;
       const y1 = y * cosX - z1 * sinX;
@@ -496,21 +327,6 @@
     }
 
     function drawShadedCube(cx, cy, cz, size, strokeColor, fillColor, spin, w, h) {
-=======
-      let x1 = x * cosY - z * sinY;
-      let z1 = z * cosY + x * sinY;
-      let y1 = y * cosX - z1 * sinX;
-      let z2 = z1 * cosX + y * sinX;
-      const fov = 420 * camZoom;
-      const dist = 5.5 + z2;
-      const scale = fov / Math.max(1.2, dist);
-      return { sx: w / 2 + x1 * scale, sy: h / 2 + y1 * scale, scale, z: z2 };
-    }
-
-    function drawWireCube(cx, cy, cz, size, color, spin, fillAlpha) {
-      const w = canvas.width / devicePixelRatio;
-      const h = canvas.height / devicePixelRatio;
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       const pts = [];
       const cs = Math.cos(spin), sn = Math.sin(spin);
       for (let i = 0; i < 8; i++) {
@@ -521,27 +337,9 @@
         const rz = lz * cs + lx * sn;
         pts.push(project(cx + rx, cy + ly, cz + rz, w, h));
       }
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       const faces = [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]];
       ctx.fillStyle = fillColor;
       faces.forEach(f => {
-=======
-      if (fillAlpha) {
-        const faces = [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6]];
-        ctx.fillStyle = color + fillAlpha;
-        faces.forEach(f => {
-          ctx.beginPath();
-          ctx.moveTo(pts[f[0]].sx, pts[f[0]].sy);
-          f.slice(1).forEach(v => ctx.lineTo(pts[v].sx, pts[v].sy));
-          ctx.closePath();
-          ctx.fill();
-        });
-      }
-      const edges = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      edges.forEach(([a,b]) => {
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
         ctx.beginPath();
         ctx.moveTo(pts[f[0]].sx, pts[f[0]].sy);
         f.slice(1).forEach(idx => ctx.lineTo(pts[idx].sx, pts[idx].sy));
@@ -556,43 +354,17 @@
       });
     }
 
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
     function drawShadedOcta(cx, cy, cz, size, strokeColor, fillColor, spin, w, h) {
       const raw = [[0,-1.25,0],[0,1.25,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
-=======
-    function drawOcta(cx, cy, cz, size, color, spin, fillAlpha) {
-      const w = canvas.width / devicePixelRatio;
-      const h = canvas.height / devicePixelRatio;
-      const raw = [[0,-1.2,0],[0,1.2,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       const cs = Math.cos(spin), sn = Math.sin(spin);
       const pts = raw.map(([lx, ly, lz]) => {
         const rx = lx * size * cs - lz * size * sn;
         const rz = lz * size * cs + lx * size * sn;
         return project(cx + rx, cy + ly * size, cz + rz, w, h);
       });
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       const faces = [[0,2,4],[0,4,3],[0,3,5],[0,5,2],[1,2,4],[1,4,3],[1,3,5],[1,5,2]];
       ctx.fillStyle = fillColor;
       faces.forEach(([a,b,c]) => {
-=======
-      if (fillAlpha) {
-        const tris = [[0,2,4],[0,4,3],[1,2,4],[1,3,5]];
-        ctx.fillStyle = color + fillAlpha;
-        tris.forEach(([a,b,c]) => {
-          ctx.beginPath();
-          ctx.moveTo(pts[a].sx, pts[a].sy);
-          ctx.lineTo(pts[b].sx, pts[b].sy);
-          ctx.lineTo(pts[c].sx, pts[c].sy);
-          ctx.closePath();
-          ctx.fill();
-        });
-      }
-      const edges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      edges.forEach(([a,b]) => {
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
         ctx.beginPath();
         ctx.moveTo(pts[a].sx, pts[a].sy);
         ctx.lineTo(pts[b].sx, pts[b].sy);
@@ -611,36 +383,14 @@
     function render() {
       t += 0.022;
       rotY += (targetRotY - rotY) * 0.08;
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       if (!dragging && autoSpin) targetRotY += 0.0024;
-=======
-      if (!dragging) {
-        rotX += (targetRotX - rotX) * 0.08;
-        targetRotY += 0.0022;
-      }
-      camZoom += (targetZoom - camZoom) * 0.08;
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
 
       const w = canvas.width / devicePixelRatio;
       const h = canvas.height / devicePixelRatio;
       ctx.clearRect(0, 0, w, h);
 
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       // Rejilla 3D
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
-=======
-      // Ambient particles
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
-      particles.forEach((pt, idx) => {
-        const p = project(pt.x, pt.y + Math.sin(t * pt.sp + idx) * 0.12, pt.z, w, h);
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Grid 3D floor
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       ctx.lineWidth = 1;
       for (let g = -3; g <= 3; g += 0.75) {
         const a = project(g, 1.28, -2.4, w, h);
@@ -667,7 +417,6 @@
         const bob = Math.sin(t + idx * 1.6) * 0.08;
         const size = isAct ? 0.56 : 0.4;
         const p = project(n.x, n.y + bob, n.z, w, h);
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
         screenCenters.push(p);
 
         const grad = ctx.createRadialGradient(p.sx, p.sy, 4, p.sx, p.sy, isAct ? 68 : 40);
@@ -702,103 +451,22 @@
         ctx.font = `700 ${isAct ? 13 : 11}px system-ui`;
         ctx.textAlign = 'center';
         ctx.fillText(n.year, p.sx, p.sy + (isAct ? 62 : 46));
-=======
-        projectedHits[idx] = { sx: p.sx, sy: p.sy, r: isAct ? 56 : 42 };
-
-        const grad = ctx.createRadialGradient(p.sx, p.sy, 4, p.sx, p.sy, isAct ? 66 : 38);
-        grad.addColorStop(0, n.color + '66');
-        grad.addColorStop(1, 'transparent');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, isAct ? 66 : 38, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (isAct) {
-          const pulseR = 46 + Math.sin(t * 2.5) * 6;
-          ctx.strokeStyle = n.color + '88';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(p.sx, p.sy, pulseR, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(p.sx, p.sy);
-          ctx.rotate(t * 0.7);
-          ctx.strokeStyle = n.color + '66';
-          ctx.beginPath();
-          ctx.ellipse(0, 0, pulseR + 10, (pulseR + 10) * 0.38, 0.35, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        const fillAlpha = isAct ? '24' : '12';
-        if (n.shape === 'cube') drawWireCube(n.x, n.y + bob, n.z, size, n.color, t * 0.9, fillAlpha);
-        else if (n.shape === 'octa') drawOcta(n.x, n.y + bob, n.z, size * 1.1, n.color, -t * 1.1, fillAlpha);
-        else {
-          drawWireCube(n.x, n.y + bob, n.z, size * 0.85, n.color, t * 1.2, fillAlpha);
-          drawOcta(n.x, n.y + bob, n.z, size * 1.15, '#fde68a', -t * 0.8, '14');
-        }
-
-        const lblY = p.sy + (isAct ? 60 : 46);
-        ctx.font = `700 ${isAct ? 12 : 11}px system-ui`;
-        const tw = ctx.measureText(n.year).width + 14;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-        ctx.fillRect(p.sx - tw / 2, lblY - 12, tw, 18);
-        ctx.fillStyle = isAct ? n.color : '#cbd5e1';
-        ctx.textAlign = 'center';
-        ctx.fillText(n.year, p.sx, lblY + 1);
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
       });
 
       requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
 
-    function render2DCards() {
-      document.getElementById('fallback-2d').innerHTML = nodes.map((n, idx) => `
-        <div class="card-2d ${idx === activeIdx ? 'active' : ''}">
-          <h4>${esc(n.title)}</h4>
-          <p>${esc(n.desc)}</p>
-          <button type="button" class="hud-btn" onclick="focusNode(${idx});speakNode();">🔊 Escuchar</button>
-        </div>
-      `).join('');
-    }
-
-    function toggle2D() {
-      const box = document.getElementById('fallback-2d');
-      const btn = document.getElementById('view2d-btn');
-      const open = box.classList.toggle('open');
-      btn.classList.toggle('active', open);
-      render2DCards();
-    }
-
-    function resetOverview() {
-      targetRotY = 0.08;
-      targetRotX = 0.16;
-      targetZoom = 0.92;
-    }
-
     function focusNode(idx) {
       activeIdx = idx;
-      exploredNodes.add(idx);
-      const n = nodes[idx];
-      document.documentElement.style.setProperty('--k', n.color);
-      document.querySelector('.hud-top .pill').textContent = `CONEXIÓN 2 · RA 1: Línea del Tiempo 3D (${exploredNodes.size}/3)`;
       document.querySelectorAll('.node-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      const n = nodes[idx];
       document.getElementById('node-title').textContent = n.title;
       document.getElementById('node-desc').textContent = n.desc;
       targetRotY = idx === 0 ? 0.35 : idx === 1 ? 0 : -0.35;
-      targetRotX = 0.14;
-      targetZoom = 1.12;
-      render2DCards();
-      if (exploredNodes.size === 3 && !ra1Completed) {
-        ra1Completed = true;
-        EbookIA.Core.markComplete('ra1');
-      }
     }
 
     function speakNode() {
-<<<<<<< HEAD:ra1_linea_tiempo_3d.html
       if (!('speechSynthesis' in window)) return;
       const btn = document.getElementById('guide-btn');
       speechSynthesis.cancel();
@@ -810,16 +478,12 @@
       utt.onend = () => { btn.textContent = '🔊 Audio Guía 3D'; };
       utt.onerror = () => { btn.textContent = '🔊 Audio Guía 3D'; };
       speechSynthesis.speak(utt);
-=======
-      EbookIA.Voice.speak(nodes[activeIdx].audio);
->>>>>>> 6e74072741de0357ceab23bdd8b8a67df0b40770:CONEXION_2.html
     }
 
     let camStream = null;
     async function toggleAR() {
       const video = document.getElementById('ar-cam');
       const btn = document.getElementById('cam-btn');
-      const notice = document.getElementById('cam-notice');
       if (camStream) {
         camStream.getTracks().forEach(tr => tr.stop());
         camStream = null;
@@ -832,33 +496,22 @@
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         video.srcObject = camStream;
         video.style.display = 'block';
-        notice.classList.remove('open');
         btn.classList.add('active');
         btn.textContent = '⏹ Salir RA';
       } catch (err) {
-        notice.classList.add('open');
+        alert('Para usar la cámara RA en vivo, abre este enlace directamente en tu navegador móvil o concede permiso de cámara.');
       }
     }
 
     function openQR() {
-      const targetUrl = (window.EBOOK_CONFIG?.baseUrl || 'https://danieljuarez-ai.github.io/ebook-ia/') + 'CONEXION_2.html';
+      const targetUrl = 'https://danieljuarez-ai.github.io/ebook-ia/ra1_linea_tiempo_3d.html';
       document.getElementById('qr-url').textContent = targetUrl;
       document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(targetUrl)}`;
       document.getElementById('qr-modal').classList.add('open');
     }
-    function closeQR() { document.getElementById('qr-modal').classList.remove('open'); }
-
-    EbookIA.Core.mountShell({
-      moduleId: "ra1",
-      moduleName: "RA 1 · Línea del Tiempo 3D",
-      theme: "dark",
-      quickQuestions: [
-        "¿Qué representa el cubo de reglas de ELIZA?",
-        "¿Por qué el Transformer se dibuja como un núcleo de atención?",
-        "¿Por qué se usa WebAR en lugar de instalar una app?"
-      ],
-      getContext: () => `Hito 3D activo: ${nodes[activeIdx].title}.`
-    });
+    function closeQR() {
+      document.getElementById('qr-modal').classList.remove('open');
+    }
   </script>
 </body>
 </html>
