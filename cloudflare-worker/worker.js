@@ -1,5 +1,5 @@
 // Cloudflare Worker (zero dependencies) — Proxy seguro para Gemini API + Guardrails LexiLab
-const ALLOWED_MODELS = new Set(["gemini-2.5-flash", "gemini-2.0-flash"]);
+const ALLOWED_MODELS = new Set(["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"]);
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 30;
 const rateBuckets = new Map();
@@ -111,7 +111,7 @@ export default {
     const contextText = typeof body.context === "string" ? body.context.trim().slice(0, 600) : "";
     const requestedModel = typeof body.model === "string" && ALLOWED_MODELS.has(body.model)
       ? body.model
-      : "gemini-2.5-flash";
+      : "gemini-3.8-flash";
 
     const tempNum = Number(body.temperature);
     const temperature = Number.isFinite(tempNum) ? Math.min(1.5, Math.max(0.1, tempNum)) : 0.7;
@@ -145,8 +145,8 @@ export default {
     try {
       let usedModel = requestedModel;
       let resp = await callGoogleGemini(apiKey, usedModel, payload);
-      if (resp.status === 404 && usedModel !== "gemini-2.0-flash") {
-        usedModel = "gemini-2.0-flash";
+      if (resp.status === 404 && usedModel !== "gemini-3.8-flash") {
+        usedModel = "gemini-3.8-flash";
         resp = await callGoogleGemini(apiKey, usedModel, payload);
       }
 
