@@ -4,81 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Módulo 2 · Microvideo y Flujo de Tokenización</title>
+  <link rel="stylesheet" href="styles.css" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --blue: #2563eb;
-      --indigo: #4f46e5;
-      --soft: #eff6ff;
-      --border: #cbd5e1;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
+      --accent: var(--indigo);
+      --accent-soft: var(--indigo-soft);
+      --accent-border: #c7d2fe;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 14px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-    }
-    .app {
-      max-width: 820px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-top: 5px solid var(--indigo);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: #eef2ff;
-      color: var(--indigo);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid #c7d2fe;
-    }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab {
-      flex: 1;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      background: #f1f5f9;
-      color: var(--ink);
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    /* Microvideo Player */
     .video-stage {
       background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-      color: #fff;
-      border-radius: 12px;
+      color: #ffffff;
+      border-radius: 14px;
       padding: 18px;
-      min-height: 230px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .scene-tag {
       font-size: 0.72rem;
@@ -87,16 +25,32 @@
       color: #a5b4fc;
       font-weight: 700;
     }
-    .scene-title { font-size: 1.15rem; font-weight: 800; margin: 4px 0 8px; }
-    .scene-visual {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 0.9rem;
-      line-height: 1.5;
+    .scene-title { font-size: 1.12rem; font-weight: 800; margin: 4px 0 10px; }
+    .scene-svg-wrap {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px;
       margin-bottom: 10px;
     }
+    .scene-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .scene-visual {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.89rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .vid-prog-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .vid-prog-fill { height: 100%; background: #38bdf8; transition: width 0.25s ease; }
     .video-controls {
       display: flex;
       align-items: center;
@@ -109,25 +63,25 @@
       color: #0f172a;
       border: none;
       border-radius: 999px;
-      padding: 7px 14px;
+      padding: 8px 15px;
       font-weight: 700;
       font-size: 0.82rem;
       cursor: pointer;
     }
     .dots { display: flex; gap: 6px; }
     .dot {
-      width: 26px;
-      height: 6px;
+      width: 28px;
+      height: 7px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.25);
+      background: rgba(255, 255, 255, 0.25);
       cursor: pointer;
     }
     .dot.active { background: #38bdf8; }
 
-    /* Flow Simulator */
+    /* Flujo interactivo */
     .flow-steps {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -137,23 +91,24 @@
       border-radius: 10px;
       padding: 8px 10px;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.79rem;
       font-weight: 700;
     }
-    .flow-step span { display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
+    .flow-step span { display: block; font-weight: 500; color: var(--muted); margin-top: 2px; }
     .input-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .input-row input {
       flex: 1;
       min-width: 200px;
-      padding: 9px 10px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 0.9rem;
+      font-family: inherit;
     }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .preset {
       font-size: 0.76rem;
-      background: #eef2ff;
+      background: var(--indigo-soft);
       color: var(--indigo);
       border: 1px solid #c7d2fe;
       padding: 4px 10px;
@@ -164,22 +119,43 @@
     .tokens-box {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px;
+      gap: 7px;
+      padding: 11px;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .tok {
-      padding: 5px 8px;
-      border-radius: 7px;
+      padding: 5px 9px;
+      border-radius: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.82rem;
       font-weight: 700;
-      border: 1px solid rgba(15,23,42,0.12);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
     }
-    .tok small { display: block; font-size: 0.65rem; font-weight: 500; opacity: 0.75; }
+    .tok:hover { transform: translateY(-1px); }
+    .tok.selected { border-color: var(--indigo); box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25); }
+    .tok small { display: block; font-size: 0.66rem; font-weight: 600; opacity: 0.78; }
+    .attn-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+    .attn-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .attn-pill {
+      background: #ffffff;
+      border: 1px solid #c7d2fe;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
     .temp-row {
       display: flex;
       align-items: center;
@@ -196,7 +172,7 @@
       margin-bottom: 6px;
       font-size: 0.85rem;
     }
-    .prob-word { width: 105px; font-family: monospace; font-weight: 700; }
+    .prob-word { width: 110px; font-family: ui-monospace, monospace; font-weight: 700; }
     .prob-track {
       flex: 1;
       height: 14px;
@@ -210,32 +186,18 @@
       border-radius: 999px;
       transition: width 0.25s ease;
     }
-    .prob-pct { width: 42px; text-align: right; font-weight: 700; font-size: 0.82rem; }
-    .sample-btn {
-      margin-top: 8px;
-      background: var(--indigo);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .sample-out {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #eef2ff;
-      font-size: 0.86rem;
-      display: none;
-    }
+    .prob-pct { width: 44px; text-align: right; font-weight: 700; font-size: 0.82rem; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="topbar">
       <span class="badge">CONEXIÓN 3 · Módulo 2 (Dimensión Declarativa)</span>
-      <span style="font-size:0.78rem;color:var(--muted);">Microvideo + Esquema de Flujo Interactivo</span>
+      <span class="meta-note">Microvideo + Esquema de Flujo Interactivo</span>
+    </div>
+
+    <div class="objective-bar">
+      <strong>Objetivo de aprendizaje:</strong> Identificar cómo un LLM divide el texto en tokens, analiza la ventana de contexto y predice palabras por probabilidad.
     </div>
 
     <div class="tabs">
@@ -245,22 +207,30 @@
 
     <!-- PANEL 0: MICROVIDEO -->
     <div class="panel active" id="panel-0">
+      <div style="margin-bottom:12px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#0f172a;">
+        <video controls playsinline preload="metadata" style="width:100%;max-height:390px;display:block;background:#000000;" src="media/modulo2_microvideo.mp4">
+          Tu navegador no soporta la reproducción de video HTML5.
+        </video>
+      </div>
       <div class="video-stage">
         <div>
           <div class="scene-tag" id="sc-tag">Escena 1 de 4</div>
           <div class="scene-title" id="sc-title"></div>
+          <div class="scene-svg-wrap" id="sc-svg"></div>
           <div class="scene-visual" id="sc-visual"></div>
+          <div class="vid-prog-track"><div class="vid-prog-fill" id="vid-prog"></div></div>
         </div>
         <div class="video-controls">
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="v-btn" id="play-vid" onclick="toggleVideo()">▶ Reproducir con voz</button>
-            <button class="v-btn" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="nextScene()">Siguiente →</button>
+            <button class="v-btn" style="background:rgba(255,255,255,0.16);color:#ffffff;" onclick="prevScene()">← Anterior</button>
+            <button class="v-btn" style="background:rgba(255,255,255,0.16);color:#ffffff;" onclick="nextScene()">Siguiente →</button>
           </div>
           <div class="dots" id="dots"></div>
         </div>
       </div>
       <div style="font-size:0.8rem;color:var(--muted);">
-        Tip: Cambia a la pestaña <strong>Esquema de Flujo</strong> para experimentar en vivo con tus propias frases.
+        Consejo: Cambia a la pestaña <strong>Esquema de Flujo</strong> para experimentar en vivo con tus propias frases, pesos de atención y temperatura.
       </div>
     </div>
 
@@ -268,12 +238,12 @@
     <div class="panel" id="panel-1">
       <div class="flow-steps">
         <div class="flow-step">1. Tokenizador<span>Divide el texto en piezas</span></div>
-        <div class="flow-step">2. Ventana de Contexto<span>Analiza pistas previas</span></div>
+        <div class="flow-step">2. Ventana de Contexto<span>Asigna atención entre tokens</span></div>
         <div class="flow-step">3. Predicción<span>Calcula % del siguiente token</span></div>
       </div>
 
       <div class="input-row">
-        <input id="flow-input" type="text" value="El cielo nocturno es" oninput="updateFlow()" />
+        <input id="flow-input" type="text" value="El cielo nocturno es" oninput="updateFlow()" aria-label="Frase de prueba" />
       </div>
       <div class="presets">
         <span class="preset" onclick="setFlow('El cielo nocturno es')">El cielo nocturno es...</span>
@@ -281,8 +251,12 @@
         <span class="preset" onclick="setFlow('En 1966 el programa ELIZA')">ELIZA en 1966...</span>
       </div>
 
-      <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">1. Oración dividida en bloques de tokens:</div>
+      <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">1. Oración dividida en tokens (haz clic en cualquier token para ver su mapa de atención):</div>
       <div class="tokens-box" id="tokens-box"></div>
+
+      <div class="attn-box" id="attn-box">
+        <strong>Mapa de atención en la ventana de contexto:</strong> Haz clic en un token arriba para observar con qué palabras previas se relaciona más.
+      </div>
 
       <div class="temp-row">
         <label for="temp">Temperatura (creatividad / azar):</label>
@@ -293,8 +267,12 @@
       <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">2. Probabilidad estimada para el siguiente token:</div>
       <div id="prob-bars"></div>
 
-      <button class="sample-btn" onclick="sampleToken()">🎲 Predecir siguiente token</button>
-      <div class="sample-out" id="sample-out"></div>
+      <button class="btn-primary" style="margin-top:8px;" onclick="sampleToken()">🎲 Predecir siguiente token</button>
+      <div class="feedback ok" id="sample-out" style="display:none;"></div>
+    </div>
+
+    <div class="apa-footnote">
+      <strong>Fuentes consultadas (APA 7):</strong> Mecanismo de atención en Transformers (Vaswani et al., 2017); tokenización y modelos de lenguaje probabilísticos (Jurafsky y Martin, 2024); riesgos de alucinación e importancia de la verificación crítica (UNESCO, 2023).
     </div>
   </div>
 
@@ -308,26 +286,61 @@
       {
         tag: "Escena 1 de 4 · El gran mito",
         title: "Los LLMs no «leen» ni «piensan» como personas",
-        visual: "Cuando escribes una pregunta, el modelo no busca en un diccionario humano ni comprende emociones. Todo se convierte en números y patrones estadísticos.",
-        voice: "Escena 1. Los modelos de lenguaje no piensan como humanos. Transforman tus palabras en números para calcular patrones."
+        svg: `<svg viewBox="0 0 640 110">
+          <rect x="20" y="18" width="220" height="72" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="130" y="48" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">Texto humano</text>
+          <text x="130" y="70" text-anchor="middle" fill="#e2e8f0" font-size="12">«El cielo nocturno es...»</text>
+          <path d="M255 54 L365 54" stroke="#818cf8" stroke-width="3" stroke-dasharray="6 4"/>
+          <polygon points="365,48 378,54 365,60" fill="#818cf8"/>
+          <rect x="390" y="18" width="230" height="72" rx="12" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="505" y="46" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="700">Matriz numérica</text>
+          <text x="505" y="69" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="12">[0.42, -0.18, 0.91, 0.05]</text>
+        </svg>`,
+        visual: "Cuando escribes una pregunta, el modelo no comprende emociones ni consulta una mente consciente: convierte las palabras en vectores numéricos para calcular patrones estadísticos (Jurafsky y Martin, 2024).",
+        voice: "Escena 1. Los modelos de lenguaje no piensan como humanos. Transforman tus palabras en vectores numéricos para calcular patrones estadísticos."
       },
       {
         tag: "Escena 2 de 4 · Tokenización",
         title: "Paso 1: Romper el texto en tokens",
-        visual: "La frase «El cielo nocturno» se fragmenta en piezas llamadas tokens: [\"El\"] [\"cielo\"] [\"noct\"] [\"urno\"]. Cada token recibe un identificador numérico.",
+        svg: `<svg viewBox="0 0 640 110">
+          <g font-family="monospace" font-size="13" font-weight="700">
+            <rect x="30" y="28" width="90" height="52" rx="9" fill="#1d4ed8"/><text x="75" y="52" text-anchor="middle" fill="#fff">"El"</text><text x="75" y="70" text-anchor="middle" fill="#bfdbfe" font-size="10">ID 101</text>
+            <rect x="138" y="28" width="115" height="52" rx="9" fill="#4338ca"/><text x="195" y="52" text-anchor="middle" fill="#fff">"cielo"</text><text x="195" y="70" text-anchor="middle" fill="#c7d2fe" font-size="10">ID 2480</text>
+            <rect x="271" y="28" width="105" height="52" rx="9" fill="#0f766e"/><text x="323" y="52" text-anchor="middle" fill="#fff">"noct"</text><text x="323" y="70" text-anchor="middle" fill="#99f6e4" font-size="10">ID 5112</text>
+            <rect x="394" y="28" width="105" height="52" rx="9" fill="#6d28d9"/><text x="446" y="52" text-anchor="middle" fill="#fff">"urno"</text><text x="446" y="70" text-anchor="middle" fill="#ddd6fe" font-size="10">ID 8741</text>
+            <rect x="517" y="28" width="92" height="52" rx="9" fill="#b45309"/><text x="563" y="52" text-anchor="middle" fill="#fff">"es..."</text><text x="563" y="70" text-anchor="middle" fill="#fde68a" font-size="10">ID 309</text>
+          </g>
+        </svg>`,
+        visual: "La frase «El cielo nocturno es...» se fragmenta en piezas mínimas llamadas tokens: palabras enteras, sílabas o signos de puntuación, cada una con su identificador numérico.",
         voice: "Escena 2. Primero ocurre la tokenización: cada palabra o sílaba se divide en piezas mínimas llamadas tokens."
       },
       {
         tag: "Escena 3 de 4 · Ventana de Contexto",
-        title: "Paso 2: Revisar pistas en la ventana de contexto",
-        visual: "Con el mecanismo de Atención (Transformers), el modelo conecta «cielo» con «nocturno» para saber que no habla del mar ni de un cuarto, sino de la noche.",
-        voice: "Escena 3. El modelo revisa todas las pistas dentro de su ventana de contexto para dar peso a las palabras más relevantes."
+        title: "Paso 2: Conectar pistas con el mecanismo de Atención",
+        svg: `<svg viewBox="0 0 640 110">
+          <path d="M195 72 Q290 12 385 72" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <path d="M195 72 Q340 24 485 72" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/>
+          <rect x="145" y="68" width="100" height="30" rx="8" fill="#1e293b" stroke="#38bdf8"/><text x="195" y="88" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">cielo</text>
+          <rect x="335" y="68" width="100" height="30" rx="8" fill="#1e293b" stroke="#38bdf8"/><text x="385" y="88" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">nocturno</text>
+          <rect x="455" y="68" width="70" height="30" rx="8" fill="#1e293b" stroke="#a78bfa"/><text x="490" y="88" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">es → ?</text>
+          <text x="290" y="25" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">Atención alta (0.89)</text>
+        </svg>`,
+        visual: "Gracias a la arquitectura Transformer (Vaswani et al., 2017), el modelo conecta «cielo» con «nocturno» dentro de su ventana de contexto para descartar significados de día y priorizar palabras nocturnas.",
+        voice: "Escena 3. Mediante el mecanismo de atención, el modelo relaciona las palabras dentro de su ventana de contexto para elegir pistas relevantes."
       },
       {
         tag: "Escena 4 de 4 · Probabilidad y Alucinación",
-        title: "Paso 3: Predecir la palabra más probable",
-        visual: "Calcula porcentajes: «oscuro» (82%), «estrellado» (14%), «verde» (4%). Si no tiene datos reales, puede inventar una respuesta muy segura: eso es una alucinación.",
-        voice: "Escena 4. Finalmente predice el siguiente token por probabilidad. Por eso puede sonar muy seguro incluso cuando inventa un dato, lo que llamamos alucinación."
+        title: "Paso 3: Predecir el siguiente token (y por qué ocurren alucinaciones)",
+        svg: `<svg viewBox="0 0 640 110">
+          <text x="35" y="34" fill="#e2e8f0" font-family="monospace" font-size="12" font-weight="700">"oscuro"</text>
+          <rect x="130" y="21" width="360" height="16" rx="8" fill="#38bdf8"/><text x="505" y="34" fill="#7dd3fc" font-size="12" font-weight="700">82 %</text>
+          <text x="35" y="62" fill="#e2e8f0" font-family="monospace" font-size="12" font-weight="700">"estrellado"</text>
+          <rect x="130" y="49" width="95" height="16" rx="8" fill="#818cf8"/><text x="238" y="62" fill="#c7d2fe" font-size="12" font-weight="700">14 %</text>
+          <text x="35" y="90" fill="#e2e8f0" font-family="monospace" font-size="12" font-weight="700">"verde"</text>
+          <rect x="130" y="77" width="32" height="16" rx="8" fill="#f59e0b"/><text x="175" y="90" fill="#fde68a" font-size="12" font-weight="700">4 %</text>
+        </svg>`,
+        visual: "El LLM elige la palabra siguiente por probabilidad. Cuando faltan datos reales, puede completar una frase muy fluida con fechas o citas inventadas: una alucinación que exige verificación crítica (UNESCO, 2023).",
+        voice: "Escena 4. Finalmente predice el siguiente token por probabilidad. Por eso puede sonar muy seguro aunque invente un dato, fenómeno llamado alucinación."
       }
     ];
 
@@ -344,7 +357,9 @@
       const s = scenes[sIdx];
       document.getElementById('sc-tag').textContent = s.tag;
       document.getElementById('sc-title').textContent = s.title;
+      document.getElementById('sc-svg').innerHTML = s.svg;
       document.getElementById('sc-visual').textContent = s.visual;
+      document.getElementById('vid-prog').style.width = `${((sIdx + 1) / scenes.length) * 100}%`;
       document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === sIdx));
     }
     renderScene();
@@ -354,10 +369,14 @@
       renderScene();
       if (playing) playCurrentVoice();
     }
+    function prevScene() {
+      sIdx = (sIdx - 1 + scenes.length) % scenes.length;
+      renderScene();
+      if (playing) playCurrentVoice();
+    }
 
     function playCurrentVoice() {
-      if (!playing) return;
-      if (!('speechSynthesis' in window)) return;
+      if (!playing || !('speechSynthesis' in window)) return;
       speechSynthesis.cancel();
       const utt = new SpeechSynthesisUtterance(scenes[sIdx].voice);
       utt.lang = 'es-MX';
@@ -383,8 +402,11 @@
       }
     }
 
-    // Flow Tokenizer & Probability
+    // Flujo interactivo: Tokenizador + Atención + Probabilidad
     const colors = ['#dbeafe', '#e0e7ff', '#dcfce7', '#fef3c7', '#fae8ff'];
+    let currentTokens = [];
+    let selectedTokIdx = -1;
+
     function setFlow(txt) {
       document.getElementById('flow-input').value = txt;
       updateFlow();
@@ -394,11 +416,8 @@
       const words = txt.trim().split(/\s+/).filter(Boolean);
       const out = [];
       words.forEach(w => {
-        if (w.length > 6) {
-          out.push(w.slice(0, 4), w.slice(4));
-        } else {
-          out.push(w);
-        }
+        if (w.length > 6) out.push(w.slice(0, 4), w.slice(4));
+        else out.push(w);
       });
       return out.length ? out : ['(vacío)'];
     }
@@ -407,41 +426,45 @@
     function getCandidates(txt) {
       const low = txt.toLowerCase();
       if (low.includes('cielo')) {
-        return [
-          { word: '"oscuro"', base: 82 },
-          { word: '"estrellado"', base: 14 },
-          { word: '"verde"', base: 4 }
-        ];
+        return [{ word: '"oscuro"', base: 82 }, { word: '"estrellado"', base: 14 }, { word: '"verde"', base: 4 }];
       }
       if (low.includes('inteligencia') || low.includes('ia')) {
-        return [
-          { word: '"ayudar"', base: 68 },
-          { word: '"predecir"', base: 24 },
-          { word: '"soñar"', base: 8 }
-        ];
+        return [{ word: '"ayudar"', base: 68 }, { word: '"predecir"', base: 24 }, { word: '"soñar"', base: 8 }];
       }
       if (low.includes('eliza') || low.includes('1966')) {
-        return [
-          { word: '"usaba"', base: 74 },
-          { word: '"simulaba"', base: 20 },
-          { word: '"volaba"', base: 6 }
-        ];
+        return [{ word: '"usaba"', base: 74 }, { word: '"simulaba"', base: 20 }, { word: '"volaba"', base: 6 }];
       }
-      return [
-        { word: '"importante"', base: 64 },
-        { word: '"posible"', base: 26 },
-        { word: '"invisible"', base: 10 }
-      ];
+      return [{ word: '"importante"', base: 64 }, { word: '"posible"', base: 26 }, { word: '"invisible"', base: 10 }];
+    }
+
+    function selectToken(idx) {
+      selectedTokIdx = idx;
+      document.querySelectorAll('.tok').forEach((el, i) => el.classList.toggle('selected', i === idx));
+      const tok = currentTokens[idx];
+      const prevs = currentTokens.slice(0, idx);
+      const box = document.getElementById('attn-box');
+      if (prevs.length === 0) {
+        box.innerHTML = `<strong>Atención para «${tok}»:</strong> Es el primer token de la ventana de contexto; servirá de pista inicial para los siguientes.`;
+        return;
+      }
+      const weights = prevs.map((p, k) => {
+        const w = Math.max(12, Math.min(88, Math.round(((k + 1) / prevs.length) * 65 + (p.length > 3 ? 20 : 5))));
+        return { p, w };
+      });
+      const total = weights.reduce((a, b) => a + b.w, 0);
+      const pills = weights.map(x => `<span class="attn-pill">«${x.p}» → ${Math.round((x.w / total) * 100)} %</span>`).join('');
+      box.innerHTML = `<strong>Atención de «${tok}» sobre tokens previos:</strong><div class="attn-pills">${pills}</div>`;
     }
 
     function updateFlow() {
       const txt = document.getElementById('flow-input').value;
-      const toks = tokenizeText(txt);
+      currentTokens = tokenizeText(txt);
       const box = document.getElementById('tokens-box');
-      box.innerHTML = toks.map((tk, i) => {
+      box.innerHTML = currentTokens.map((tk, i) => {
         const id = 1000 + ((tk.charCodeAt(0) * 73 + i * 19) % 8900);
-        return `<span class="tok" style="background:${colors[i % colors.length]}">"${tk}"<small>ID ${id}</small></span>`;
+        return `<span class="tok" style="background:${colors[i % colors.length]}" onclick="selectToken(${i})">"${tk}"<small>ID ${id}</small></span>`;
       }).join('');
+      if (currentTokens.length > 0) selectToken(currentTokens.length - 1);
       updateProbs();
     }
 
@@ -452,7 +475,6 @@
       document.getElementById('temp-val').textContent = `${temp.toFixed(1)} (${label})`;
 
       const raw = getCandidates(txt);
-      // Softmax temperature scaling
       const scaled = raw.map(c => Math.pow(c.base / 100, 1 / temp));
       const sum = scaled.reduce((a, b) => a + b, 0);
       currentCandidates = raw.map((c, idx) => ({
@@ -464,7 +486,7 @@
         <div class="prob-row">
           <div class="prob-word">${c.word}</div>
           <div class="prob-track"><div class="prob-fill" style="width:${c.pct}%"></div></div>
-          <div class="prob-pct">${c.pct}%</div>
+          <div class="prob-pct">${c.pct} %</div>
         </div>
       `).join('');
     }
@@ -482,7 +504,8 @@
       const note = temp > 1.0 && chosen === currentCandidates[2]
         ? ' ⚠️ Con temperatura alta aumentó la probabilidad de un token poco común o incoherente.'
         : ' Así continúa la frase token por token.';
-      out.innerHTML = `<strong>Token elegido (${chosen.pct}%):</strong> ${chosen.word}.${note}`;
+      out.className = temp > 1.0 && chosen === currentCandidates[2] ? 'feedback warn' : 'feedback ok';
+      out.innerHTML = `<strong>Token elegido (${chosen.pct} %):</strong> ${chosen.word}.${note}`;
     }
 
     updateFlow();

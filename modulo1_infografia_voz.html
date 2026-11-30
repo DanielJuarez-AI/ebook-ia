@@ -4,59 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Módulo 1 · Infografía Clicable y Cápsula de Voz</title>
+  <link rel="stylesheet" href="styles.css" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --blue: #2563eb;
-      --blue-soft: #eff6ff;
-      --indigo: #4f46e5;
-      --border: #cbd5e1;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 14px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-    }
-    .app {
-      max-width: 820px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-top: 5px solid var(--blue);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: var(--blue-soft);
-      color: var(--blue);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid #bfdbfe;
+      --accent: var(--blue);
+      --accent-soft: var(--blue-soft);
+      --accent-border: #bfdbfe;
     }
     .voice-card {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #fff;
-      border-radius: 12px;
-      padding: 14px 16px;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 15px 16px;
       margin-bottom: 16px;
     }
     .voice-head {
@@ -68,25 +27,22 @@
     }
     .voice-title { font-weight: 700; font-size: 0.98rem; }
     .voice-sub { font-size: 0.78rem; color: #bfdbfe; margin-top: 2px; }
-    .voice-controls { display: flex; align-items: center; gap: 8px; }
+    .voice-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .btn-play {
       background: #38bdf8;
       color: #0f172a;
       border: none;
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 8px 15px;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
     .btn-play:hover { background: #7dd3fc; }
-    .btn-speed {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.28);
+    .btn-mini {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 8px;
       padding: 6px 10px;
       font-size: 0.78rem;
@@ -108,35 +64,58 @@
       transition: height 0.15s ease, background 0.15s ease;
     }
     .bar.active { background: #38bdf8; }
+    .voice-prog-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .voice-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width 0.3s ease;
+    }
     .transcript {
       font-size: 0.84rem;
-      line-height: 1.45;
+      line-height: 1.48;
       color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.45);
-      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.48);
+      padding: 9px 11px;
       border-radius: 8px;
-      margin-top: 6px;
+    }
+    .svg-timeline {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 8px 0 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
     }
     .section-title {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
-      margin: 0 0 10px;
+      margin: 0 0 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .eras {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .era-card {
       border: 2px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       cursor: pointer;
-      background: #fff;
+      background: #ffffff;
       transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
       text-align: left;
     }
@@ -151,13 +130,13 @@
       font-size: 0.72rem;
       font-weight: 800;
       background: var(--blue);
-      color: #fff;
+      color: #ffffff;
       padding: 2px 8px;
       border-radius: 999px;
       margin-bottom: 6px;
     }
-    .era-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
-    .era-short { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+    .era-name { font-weight: 700; font-size: 0.94rem; margin-bottom: 4px; color: var(--ink); }
+    .era-short { font-size: 0.8rem; color: var(--muted); line-height: 1.38; }
     .detail-box {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -166,11 +145,11 @@
       margin-bottom: 14px;
     }
     .detail-box h3 { margin: 0 0 6px; font-size: 1rem; color: var(--indigo); }
-    .detail-box p { margin: 0 0 8px; font-size: 0.88rem; line-height: 1.5; color: var(--ink); }
+    .detail-box p { margin: 0 0 10px; font-size: 0.88rem; line-height: 1.52; color: var(--ink); }
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill {
-      font-size: 0.76rem;
-      background: #fff;
+      font-size: 0.75rem;
+      background: #ffffff;
       border: 1px solid var(--border);
       padding: 4px 9px;
       border-radius: 999px;
@@ -181,6 +160,7 @@
       background: #eff6ff;
       border-radius: 12px;
       padding: 14px;
+      margin-bottom: 14px;
     }
     .sim-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
     .sim-row input {
@@ -190,26 +170,18 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.88rem;
-    }
-    .sim-btn {
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.86rem;
+      font-family: inherit;
     }
     .sim-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .chip {
       font-size: 0.76rem;
-      background: #fff;
+      background: #ffffff;
       border: 1px solid #93c5fd;
       color: #1d4ed8;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
+      font-weight: 600;
     }
     .sim-grid {
       display: grid;
@@ -218,62 +190,110 @@
       margin-top: 10px;
     }
     .sim-out {
-      background: #fff;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
       font-size: 0.82rem;
-      line-height: 1.4;
+      line-height: 1.44;
     }
     .sim-out strong { display: block; margin-bottom: 4px; color: var(--blue); }
+    .micro-check {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .micro-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .micro-btn {
+      flex: 1;
+      min-width: 190px;
+      text-align: left;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .micro-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="topbar">
       <span class="badge">CONEXIÓN 1 · Módulo 1 (Dimensión Declarativa)</span>
-      <span style="font-size:0.78rem;color:var(--muted);">Infografía Clicable + Cápsula de Voz</span>
+      <span class="meta-note">Infografía Clicable + Cápsula de Voz</span>
+    </div>
+
+    <div class="objective-bar">
+      <strong>Objetivo de aprendizaje:</strong> Comprender cómo evolucionó la IA conversacional desde las reglas rígidas hasta los modelos Transformer.
     </div>
 
     <!-- CÁPSULA DE VOZ -->
     <div class="voice-card">
+      <audio id="capsula-audio" src="media/modulo1_capsula_voz.mp3" preload="metadata"></audio>
       <div class="voice-head">
         <div>
           <div class="voice-title">Cápsula de Voz: De ELIZA a los Modelos de Lenguaje</div>
-          <div class="voice-sub">Narración educativa · Duración aprox. 35 s</div>
+          <div class="voice-sub" id="voice-status">Narración educativa · Lista para reproducir (4 fragmentos)</div>
         </div>
         <div class="voice-controls">
-          <button class="btn-speed" id="speed-btn" onclick="toggleSpeed()">1.0x</button>
+          <button class="btn-mini" id="speed-btn" onclick="toggleSpeed()">1.0x</button>
+          <button class="btn-mini" onclick="restartVoice()">↺ Reiniciar</button>
           <button class="btn-play" id="play-btn" onclick="toggleVoice()">▶ Escuchar cápsula</button>
         </div>
       </div>
       <div class="wave" id="wave"></div>
+      <div class="voice-prog-track"><div class="voice-prog-fill" id="voice-prog"></div></div>
       <div class="transcript" id="transcript">
-        Haz clic en «Escuchar cápsula» para oír la explicación guiada sobre cómo evolucionaron los chatbots desde reglas fijas hasta los Transformers.
+        Haz clic en «Escuchar cápsula» para oír la explicación guiada sobre cómo evolucionaron los asistentes conversacionales desde reglas fijas hasta los modelos Transformer.
       </div>
     </div>
 
     <!-- INFOGRAFÍA CLICABLE -->
     <div class="section-title">
-      <span>Explora cada etapa haciendo clic:</span>
-      <span style="font-size:0.76rem;color:var(--muted);" id="explored-count">1 / 3 exploradas</span>
+      <span>Infografía interactiva: haz clic en cada etapa</span>
+      <span style="font-size:0.78rem;color:var(--muted);" id="explored-count">1 / 3 exploradas</span>
     </div>
+
+    <svg class="svg-timeline" viewBox="0 0 760 86" aria-label="Línea evolutiva de la IA conversacional">
+      <line x1="90" y1="42" x2="670" y2="42" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+      <line x1="90" y1="42" x2="670" y2="42" stroke="#2563eb" stroke-width="4" stroke-dasharray="8 6" opacity="0.65" />
+      <g>
+        <circle cx="110" cy="42" r="18" fill="#2563eb" />
+        <text x="110" y="46" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1966</text>
+        <text x="110" y="74" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Reglas (ELIZA)</text>
+      </g>
+      <g>
+        <circle cx="380" cy="42" r="18" fill="#4f46e5" />
+        <text x="380" y="46" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">2011</text>
+        <text x="380" y="74" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">PLN Estadístico</text>
+      </g>
+      <g>
+        <circle cx="650" cy="42" r="18" fill="#0d9488" />
+        <text x="650" y="46" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">2017+</text>
+        <text x="650" y="74" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Transformers / LLM</text>
+      </g>
+    </svg>
 
     <div class="eras">
       <button class="era-card active" onclick="selectEra(0, this)">
         <span class="era-year">1966</span>
         <div class="era-name">Reglas rígidas (ELIZA)</div>
-        <div class="era-short">Detecta palabras clave y responde con plantillas fijas.</div>
+        <div class="era-short">Detecta palabras clave y responde con plantillas fijas sin aprender.</div>
       </button>
       <button class="era-card" onclick="selectEra(1, this)">
         <span class="era-year">2011–2016</span>
         <div class="era-name">PLN Estadístico</div>
-        <div class="era-short">Asistentes de voz que clasifican intenciones y entidades.</div>
+        <div class="era-short">Asistentes de voz que clasifican intenciones y entidades concretas.</div>
       </button>
       <button class="era-card" onclick="selectEra(2, this)">
         <span class="era-year">2017+</span>
         <div class="era-name">Transformers y LLMs</div>
-        <div class="era-short">Atención profunda sobre todo el contexto en paralelo.</div>
+        <div class="era-short">Analizan todo el contexto en paralelo mediante atención profunda.</div>
       </button>
     </div>
 
@@ -281,11 +301,11 @@
 
     <!-- COMPARADOR EN VIVO -->
     <div class="sim-box">
-      <div style="font-weight:700;font-size:0.9rem;color:#1e3a8a;">Laboratorio en vivo: ¿Cómo responde cada generación?</div>
-      <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Escribe una frase o elige un ejemplo para comparar cómo la procesa cada tecnología:</div>
+      <div style="font-weight:700;font-size:0.92rem;color:#1e3a8a;">Laboratorio en vivo: ¿Cómo responde cada generación?</div>
+      <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">Escribe una frase o elige un ejemplo para comparar cómo la procesa cada tecnología:</div>
       <div class="sim-row">
-        <input id="sim-input" type="text" value="Me siento nervioso por mi examen de historia" />
-        <button class="sim-btn" onclick="runCompare()">Comparar respuestas</button>
+        <input id="sim-input" type="text" value="Me siento nervioso por mi examen de historia" aria-label="Frase para comparar" />
+        <button class="btn-primary" onclick="runCompare()">Comparar respuestas</button>
       </div>
       <div class="sim-chips">
         <span class="chip" onclick="setPhrase('Me siento nervioso por mi examen de historia')">Examen de historia</span>
@@ -294,23 +314,37 @@
       </div>
       <div class="sim-grid" id="sim-grid"></div>
     </div>
+
+    <!-- MICRO-RETO DE COMPROBACIÓN -->
+    <div class="micro-check">
+      <div style="font-weight:700;font-size:0.9rem;">Micro-reto de comprobación: ¿Qué diferencia clave distingue a un LLM actual de ELIZA (1966)?</div>
+      <div class="micro-opts">
+        <button class="micro-btn" onclick="checkMicro(false)">A) ELIZA usaba redes Transformer con millones de tokens.</button>
+        <button class="micro-btn" onclick="checkMicro(true)">B) ELIZA seguía reglas fijas por palabras clave; el LLM predice texto según el contexto.</button>
+      </div>
+      <div id="micro-fb"></div>
+    </div>
+
+    <div class="apa-footnote">
+      <strong>Fuentes consultadas (APA 7):</strong> Weizenbaum (1966) sobre el diseño de ELIZA; Vaswani et al. (2017) sobre la arquitectura Transformer; Jurafsky y Martin (2024) sobre procesamiento del lenguaje natural.
+    </div>
   </div>
 
   <script>
     const eras = [
       {
         title: "1966 · ELIZA y los sistemas basados en reglas",
-        desc: "Creado por Joseph Weizenbaum en el MIT, ELIZA simulaba ser un terapeuta buscando palabras clave (como «madre», «triste» o «examen») y reordenando la frase del usuario dentro de una plantilla fija. No comprendía el significado ni aprendía de conversaciones previas.",
+        desc: "Creado por Joseph Weizenbaum en el MIT (Weizenbaum, 1966), ELIZA simulaba conversar como un terapeuta buscando palabras clave (como «madre», «triste» o «examen») y reordenando tu frase dentro de una plantilla fija. No comprendía el significado ni aprendía de conversaciones anteriores.",
         pills: ["IF palabra → plantilla", "Sin aprendizaje", "Memoria nula", "Guion programado a mano"]
       },
       {
         title: "2011–2016 · PLN Estadístico y Asistentes de Voz",
-        desc: "Con Siri, Google Now y Alexa, la IA empezó a usar modelos estadísticos para clasificar la «intención» del usuario (ej. pedir clima o poner alarma) y extraer «entidades» (ej. ciudad u hora). Funcionan bien en comandos cortos, pero fallan si la conversación se sale del guion.",
+        desc: "Con los primeros asistentes comerciales, el Procesamiento de Lenguaje Natural (PLN) incorporó clasificadores estadísticos para identificar la «intención» del usuario y extraer «entidades» clave como ciudades u horarios (Jurafsky y Martin, 2024). Funcionan bien en órdenes breves, pero fallan si la conversación se vuelve abierta.",
         pills: ["Intención + Entidad", "Comandos puntuales", "Diálogos cortos", "Clasificación estadística"]
       },
       {
         title: "2017+ · Arquitectura Transformer y LLMs actuales",
-        desc: "A partir del artículo «Attention Is All You Need» (Vaswani et al., 2017), los modelos dividen el texto en tokens y calculan relaciones de atención entre todas las palabras a la vez. Así logran mantener conversaciones largas, resumir y razonar por probabilidad sobre su ventana de contexto.",
+        desc: "A partir del artículo «Attention Is All You Need» (Vaswani et al., 2017), los Modelos de Lenguaje de Gran Escala (LLMs) dividen el texto en tokens y calculan relaciones de atención entre todas las palabras en paralelo. Así logran responder con gran fluidez, aunque sus salidas siguen siendo predicciones probabilísticas que requieren verificación.",
         pills: ["Tokens + Contexto", "Mecanismo de Atención", "Generación probabilística", "Requiere verificación"]
       }
     ];
@@ -336,21 +370,21 @@
     }
 
     function runCompare() {
-      const txt = document.getElementById('sim-input').value.trim() || "Hola";
+      const txt = document.getElementById('sim-input').value.trim() || 'Hola';
       const low = txt.toLowerCase();
 
-      let eliza = `«¿Por qué dices "${txt}"? Cuéntame más sobre eso.» (Plantilla genérica sin entender)`;
+      let eliza = `«¿Por qué dices "${txt}"? Cuéntame más sobre eso.» (Plantilla genérica sin comprender)`;
       if (low.includes('nervioso') || low.includes('triste') || low.includes('siento')) {
-        eliza = `«¿Desde cuándo te sientes así? ¿Qué relación tiene con tu familia o escuela?» (Regla: palabra "siento/nervioso")`;
+        eliza = `«¿Desde cuándo te sientes así? ¿Qué relación tiene con tu familia o escuela?» (Regla activada por "siento / nervioso")`;
       } else if (low.includes('tiempo') || low.includes('clima')) {
         eliza = `«¿Qué te hace pensar en el tiempo?» (No puede consultar datos reales)`;
       }
 
-      let pln = `Intención detectada: DESCONOCIDA (confianza 28%). Respuesta: «Lo siento, no entendí tu comando.»`;
+      let pln = `Intención detectada: DESCONOCIDA (confianza 28 %). Respuesta: «Lo siento, no entendí tu comando.»`;
       if (low.includes('tiempo') || low.includes('clima')) {
         pln = `Intención: CONSULTAR_CLIMA · Entidad: León. Respuesta: «Hoy en León estará soleado, 24 °C.»`;
       } else if (low.includes('examen') || low.includes('historia')) {
-        pln = `Intención: RECORDATORIO (confianza 61%). Respuesta: «¿Quieres que programe una alarma para estudiar?»`;
+        pln = `Intención: RECORDATORIO (confianza 61 %). Respuesta: «¿Quieres que programe una alarma para estudiar?»`;
       } else if (low.includes('token')) {
         pln = `Intención: BÚSQUEDA_WEB. Respuesta: «Esto es lo que encontré en la web sobre "token"...»`;
       }
@@ -359,9 +393,9 @@
       if (low.includes('nervioso') || low.includes('examen')) {
         llm = `«Es normal sentir nervios antes de un examen de historia. Si quieres, dime qué tema entra y hacemos un repaso de 3 preguntas rápidas.»`;
       } else if (low.includes('token')) {
-        llm = `«Un token es como una pieza de rompecabezas de texto (una palabra o sílaba). Por ejemplo, "computadora" se divide en piezas para predecir la siguiente palabra.»`;
+        llm = `«Un token es una pieza mínima de texto (palabra, sílaba o signo). Por ejemplo, "computadora" se divide en piezas para predecir la siguiente palabra.»`;
       } else if (low.includes('tiempo') || low.includes('clima')) {
-        llm = `«Como modelo de lenguaje predigo texto, no tengo sensores en vivo a menos que me conecten a una herramienta de clima. Verifica siempre datos en tiempo real.»`;
+        llm = `«Como modelo de lenguaje predigo texto, no tengo sensores en vivo salvo que me conecten a una herramienta de clima. Verifica siempre datos en tiempo real.»`;
       }
 
       document.getElementById('sim-grid').innerHTML = `
@@ -372,7 +406,16 @@
     }
     runCompare();
 
-    // Cápsula de voz con Web Speech API + visualizador
+    function checkMicro(ok) {
+      const fb = document.getElementById('micro-fb');
+      if (ok) {
+        fb.innerHTML = `<div class="feedback ok"><strong>¡Exacto!</strong> ELIZA dependía de reglas fijas y palabras clave (Weizenbaum, 1966), mientras que un LLM calcula probabilidades sobre tokens en una ventana de contexto (Vaswani et al., 2017).</div>`;
+      } else {
+        fb.innerHTML = `<div class="feedback warn"><strong>Revisa de nuevo:</strong> En 1966 aún no existían los Transformers; ELIZA funcionaba únicamente con reglas programadas a mano.</div>`;
+      }
+    }
+
+    // Cápsula de voz con Web Speech API
     const waveEl = document.getElementById('wave');
     for (let i = 0; i < 28; i++) {
       const b = document.createElement('div');
@@ -385,16 +428,50 @@
       "Bienvenido al Módulo 1. La Inteligencia Artificial Conversacional permite que una máquina mantenga un diálogo coherente en tiempo real.",
       "En 1966, el programa ELIZA usaba reglas rígidas: buscaba palabras clave y devolvía plantillas fijas sin comprender nada.",
       "Más adelante, entre 2011 y 2016, los asistentes de voz usaron procesamiento estadístico para detectar intenciones en comandos cortos.",
-      "Hoy, los modelos Transformer analizan todo el contexto mediante tokens y probabilidad. Son muy fluidos, pero por eso mismo pueden cometer errores y debemos verificarlos."
+      "Hoy, los modelos Transformer analizan todo el contexto mediante tokens y probabilidad. Son muy fluidos, pero por eso mismo debemos verificar siempre su información."
+    ];
+
+    const audioEl = document.getElementById('capsula-audio');
+    const cues = [
+      { start: 0, text: scriptLines[0] },
+      { start: 8.5, text: scriptLines[1] },
+      { start: 18.5, text: scriptLines[2] },
+      { start: 27.5, text: scriptLines[3] }
     ];
 
     let speaking = false;
     let rate = 1.0;
     let waveTimer = null;
-    let lineIdx = 0;
+    let useAudioFile = true;
+
+    audioEl.addEventListener('error', () => { useAudioFile = false; });
+
+    audioEl.addEventListener('timeupdate', () => {
+      if (!audioEl.duration) return;
+      const t = audioEl.currentTime;
+      const pct = Math.min(100, Math.round((t / audioEl.duration) * 100));
+      document.getElementById('voice-prog').style.width = pct + '%';
+      const cur = Math.floor(t);
+      const tot = Math.floor(audioEl.duration);
+      document.getElementById('voice-status').textContent = `Audio en reproducción · ${cur}s / ${tot}s`;
+      let activeCue = cues[0].text;
+      for (const c of cues) {
+        if (t >= c.start) activeCue = c.text;
+      }
+      document.getElementById('transcript').textContent = `🎙️ «${activeCue}»`;
+    });
+
+    audioEl.addEventListener('ended', () => {
+      speaking = false;
+      animateWave(false);
+      document.getElementById('play-btn').textContent = '▶ Escuchar cápsula';
+      document.getElementById('voice-prog').style.width = '100%';
+      document.getElementById('voice-status').textContent = 'Cápsula completada · Puedes volver a escucharla cuando quieras';
+    });
 
     function toggleSpeed() {
       rate = rate === 1.0 ? 1.2 : 1.0;
+      audioEl.playbackRate = rate;
       document.getElementById('speed-btn').textContent = rate.toFixed(1) + 'x';
     }
 
@@ -413,43 +490,61 @@
       }, 140);
     }
 
-    function speakNext() {
-      if (!speaking || lineIdx >= scriptLines.length) {
-        speaking = false;
-        animateWave(false);
-        document.getElementById('play-btn').textContent = '▶ Escuchar cápsula';
+    function toggleVoice() {
+      if (useAudioFile) {
+        if (audioEl.paused) {
+          audioEl.playbackRate = rate;
+          audioEl.play().then(() => {
+            speaking = true;
+            document.getElementById('play-btn').textContent = '⏸ Pausar cápsula';
+            animateWave(true);
+          }).catch(() => {
+            useAudioFile = false;
+            toggleVoice();
+          });
+        } else {
+          audioEl.pause();
+          speaking = false;
+          animateWave(false);
+          document.getElementById('play-btn').textContent = '▶ Reanudar cápsula';
+        }
         return;
       }
-      const line = scriptLines[lineIdx];
-      document.getElementById('transcript').textContent = `🎙️ "${line}"`;
-      if (!('speechSynthesis' in window)) {
-        setTimeout(() => { lineIdx++; speakNext(); }, 4000);
-        return;
+      if ('speechSynthesis' in window) {
+        if (speaking) {
+          speechSynthesis.cancel();
+          speaking = false;
+          animateWave(false);
+          document.getElementById('play-btn').textContent = '▶ Escuchar cápsula';
+        } else {
+          speaking = true;
+          document.getElementById('play-btn').textContent = '⏸ Pausar cápsula';
+          animateWave(true);
+          const utt = new SpeechSynthesisUtterance(scriptLines.join(' '));
+          utt.lang = 'es-MX';
+          utt.rate = rate;
+          utt.onend = () => {
+            speaking = false;
+            animateWave(false);
+            document.getElementById('play-btn').textContent = '▶ Escuchar cápsula';
+          };
+          speechSynthesis.speak(utt);
+        }
       }
-      const utt = new SpeechSynthesisUtterance(line);
-      utt.lang = 'es-MX';
-      utt.rate = rate;
-      const voices = speechSynthesis.getVoices();
-      const esVoice = voices.find(v => v.lang.startsWith('es'));
-      if (esVoice) utt.voice = esVoice;
-      utt.onend = () => { lineIdx++; speakNext(); };
-      utt.onerror = () => { speaking = false; animateWave(false); document.getElementById('play-btn').textContent = '▶ Escuchar cápsula'; };
-      speechSynthesis.speak(utt);
     }
 
-    function toggleVoice() {
-      if (speaking) {
-        speaking = false;
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
-        animateWave(false);
-        document.getElementById('play-btn').textContent = '▶ Escuchar cápsula';
-      } else {
+    function restartVoice() {
+      if (useAudioFile) {
+        audioEl.currentTime = 0;
+        audioEl.playbackRate = rate;
+        audioEl.play();
         speaking = true;
-        lineIdx = 0;
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
         document.getElementById('play-btn').textContent = '⏸ Pausar cápsula';
         animateWave(true);
-        speakNext();
+      } else {
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        speaking = false;
+        toggleVoice();
       }
     }
   </script>

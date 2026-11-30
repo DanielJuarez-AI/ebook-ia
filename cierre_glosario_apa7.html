@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cierre · Glosario Interactivo y Referencias APA 7</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --accent: var(--cyan);
+      --accent-soft: var(--cyan-soft);
+      --accent-border: #bae6fd;
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .flip-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      text-align: left;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flip-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .flip-card.flipped {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+    }
+    .term-title { font-weight: 800; font-size: 0.98rem; color: var(--cyan); margin-bottom: 6px; }
+    .term-body { font-size: 0.84rem; line-height: 1.45; color: var(--ink); }
+    .term-hint { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 8px; }
+    .ref-item {
+      border: 1px solid var(--border-soft);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .ref-item .apa-ref { margin-bottom: 8px; }
+    .copy-ref-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-ref-btn:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+    .transparency-box {
+      margin-top: 14px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #0c4a6e;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <span class="badge">CIERRE DEL E-BOOK · Síntesis y Fuentes</span>
+      <span class="meta-note">Glosario Interactivo + Referencias APA 7.ª edición</span>
+    </div>
+
+    <div class="objective-bar">
+      <strong>Objetivo de cierre:</strong> Repasar los conceptos clave del e-book y consultar las fuentes académicas citadas bajo las normas APA 7.ª edición.
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(0)">🗂️ Glosario Interactivo (7 tarjetas)</button>
+      <button class="tab" onclick="switchTab(1)">📚 Referencias Bibliográficas (APA 7)</button>
+    </div>
+
+    <!-- PANEL 0: GLOSARIO -->
+    <div class="panel active" id="panel-0">
+      <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
+        Haz clic en cada tarjeta para alternar entre su <strong>definición</strong> y un <strong>ejemplo práctico</strong> para secundaria.
+      </p>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </div>
+
+    <!-- PANEL 1: REFERENCIAS APA 7 -->
+    <div class="panel" id="panel-1">
+      <div id="refs-list"></div>
+      <div class="transparency-box">
+        <strong>Nota de transparencia académica:</strong> Las fuentes teóricas y técnicas del e-book provienen de literatura científica arbitrada y organismos internacionales (Azuma, 1997; Vaswani et al., 2017; UNESCO, 2023; Jurafsky y Martin, 2024). Para el apoyo en redacción y prototipado interactivo se empleó el modelo Gemini (Google, 2026), debidamente citado en formato APA 7.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(idx) {
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+
+    const terms = [
+      {
+        term: "Alucinación",
+        def: "Respuesta muy fluida y segura que inventa datos, fechas, autores o citas falsas sin respaldo real.",
+        ex: "Ejemplo: Cuando un chatbot afirma que «el telescopio Helios-9 se lanzó a Marte en 1984», mezclando datos verosímiles pero falsos."
+      },
+      {
+        term: "Guardrails",
+        def: "Reglas pedagógicas y filtros de seguridad que mantienen a la IA en su rol de tutor confiable y evitan riesgos para menores.",
+        ex: "Ejemplo: Cuando LexiLab rechaza responder si detecta contraseñas o te pide razonar en lugar de copiar la tarea."
+      },
+      {
+        term: "LLM",
+        def: "Modelo de Lenguaje de Gran Escala entrenado con enormes corpus de texto para predecir secuencias coherentes por probabilidad.",
+        ex: "Ejemplo: Sistemas basados en Transformers capaces de redactar explicaciones, resumir textos y conversar contigo."
+      },
+      {
+        term: "Prompt",
+        def: "Instrucción o pregunta que escribes a la IA. Su calidad mejora mucho al definir Rol, Contexto, Tarea y Formato.",
+        ex: "Ejemplo: «Actúa como tutor de biología (Rol) para 1.º de secundaria (Contexto) y compara la célula animal y vegetal (Tarea) en una tabla (Formato)»."
+      },
+      {
+        term: "Token",
+        def: "Pieza mínima de texto (palabra completa, sílaba o signo) en la que el modelo fragmenta tus frases para procesarlas.",
+        ex: "Ejemplo: La palabra «nocturno» puede dividirse en dos tokens: [\"noct\"] y [\"urno\"]."
+      },
+      {
+        term: "Ventana de contexto",
+        def: "Cantidad máxima de tokens que la IA puede mantener activos y recordar a la vez durante una conversación.",
+        ex: "Ejemplo: Es como la «memoria de trabajo» del chat; si la charla supera ese límite, olvida los primeros mensajes."
+      },
+      {
+        term: "WebAR (Realidad Aumentada Web)",
+        def: "Realidad aumentada que proyecta modelos 3D directamente desde el navegador mediante cámara o código QR, sin instalar aplicaciones.",
+        ex: "Ejemplo: Escanear el QR de la Línea del Tiempo 3D (RA 1) para ver los hitos de la IA sobre tu escritorio."
+      }
+    ];
+
+    const flippedState = terms.map(() => false);
+    function renderGlossary() {
+      document.getElementById('glossary-grid').innerHTML = terms.map((t, idx) => {
+        const isEx = flippedState[idx];
+        return `
+          <button class="flip-card ${isEx ? 'flipped' : ''}" onclick="toggleCard(${idx})">
+            <div>
+              <div class="term-title">${t.term}</div>
+              <div class="term-body">${isEx ? t.ex : t.def}</div>
+            </div>
+            <div class="term-hint">${isEx ? '↺ Clic para ver definición' : '↻ Clic para ver ejemplo práctico'}</div>
+          </button>
+        `;
+      }).join('');
+    }
+    function toggleCard(idx) {
+      flippedState[idx] = !flippedState[idx];
+      renderGlossary();
+    }
+    renderGlossary();
+
+    const refs = [
+      {
+        html: `Azuma, R. T. (1997). A survey of augmented reality. <em>Presence: Teleoperators and Virtual Environments</em>, <em>6</em>(4), 355–385. <a href="https://doi.org/10.1162/pres.1997.6.4.355" target="_blank" rel="noopener">https://doi.org/10.1162/pres.1997.6.4.355</a>`,
+        plain: "Azuma, R. T. (1997). A survey of augmented reality. Presence: Teleoperators and Virtual Environments, 6(4), 355–385. https://doi.org/10.1162/pres.1997.6.4.355"
+      },
+      {
+        html: `Google. (2026). <em>Gemini</em> [Modelo de lenguaje de gran escala]. <a href="https://gemini.google.com" target="_blank" rel="noopener">https://gemini.google.com</a>`,
+        plain: "Google. (2026). Gemini [Modelo de lenguaje de gran escala]. https://gemini.google.com"
+      },
+      {
+        html: `Jurafsky, D., y Martin, J. H. (2024). <em>Speech and language processing: An introduction to natural language processing, computational linguistics, and speech recognition</em> (3.ª ed., borrador). Stanford University. <a href="https://web.stanford.edu/~jurafsky/slp3/" target="_blank" rel="noopener">https://web.stanford.edu/~jurafsky/slp3/</a>`,
+        plain: "Jurafsky, D., y Martin, J. H. (2024). Speech and language processing: An introduction to natural language processing, computational linguistics, and speech recognition (3.ª ed., borrador). Stanford University. https://web.stanford.edu/~jurafsky/slp3/"
+      },
+      {
+        html: `UNESCO. (2023). <em>Guía para el uso de IA generativa en educación e investigación</em>. <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693" target="_blank" rel="noopener">https://unesdoc.unesco.org/ark:/48223/pf0000386693</a>`,
+        plain: "UNESCO. (2023). Guía para el uso de IA generativa en educación e investigación. https://unesdoc.unesco.org/ark:/48223/pf0000386693"
+      },
+      {
+        html: `Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., y Polosukhin, I. (2017). Attention is all you need. En I. Guyon, U. Von Luxburg, S. Bengio, H. Wallach, R. Fergus, S. Vishwanathan y R. Garnett (Eds.), <em>Advances in Neural Information Processing Systems</em> (Vol. 30, pp. 5998–6008). Curran Associates, Inc.`,
+        plain: "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., y Polosukhin, I. (2017). Attention is all you need. En I. Guyon, U. Von Luxburg, S. Bengio, H. Wallach, R. Fergus, S. Vishwanathan y R. Garnett (Eds.), Advances in Neural Information Processing Systems (Vol. 30, pp. 5998–6008). Curran Associates, Inc."
+      },
+      {
+        html: `Weizenbaum, J. (1966). ELIZA—A computer program for the study of natural language communication between man and machine. <em>Communications of the ACM</em>, <em>9</em>(1), 36–45. <a href="https://doi.org/10.1145/365153.365168" target="_blank" rel="noopener">https://doi.org/10.1145/365153.365168</a>`,
+        plain: "Weizenbaum, J. (1966). ELIZA—A computer program for the study of natural language communication between man and machine. Communications of the ACM, 9(1), 36–45. https://doi.org/10.1145/365153.365168"
+      }
+    ];
+
+    document.getElementById('refs-list').innerHTML = refs.map((r, idx) => `
+      <div class="ref-item">
+        <p class="apa-ref">${r.html}</p>
+        <button class="copy-ref-btn" onclick="copyRef(${idx}, this)">📋 Copiar referencia APA 7</button>
+      </div>
+    `).join('');
+
+    function copyRef(idx, btn) {
+      navigator.clipboard.writeText(refs[idx].plain);
+      btn.textContent = '✅ ¡Referencia copiada!';
+      setTimeout(() => { btn.textContent = '📋 Copiar referencia APA 7'; }, 1500);
+    }
+  </script>
+</body>
+</html>

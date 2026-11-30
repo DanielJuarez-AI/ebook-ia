@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #0b1120;
-      --panel: rgba(15, 23, 42, 0.88);
-      --border: rgba(148, 163, 184, 0.28);
+      --panel: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.3);
       --accent: #f59e0b;
       --cyan: #38bdf8;
       --ink: #f8fafc;
@@ -17,7 +17,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
       overflow-x: hidden;
@@ -25,8 +25,8 @@
     .stage {
       position: relative;
       width: 100%;
-      height: 460px;
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
+      height: 440px;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #070b14 100%);
       overflow: hidden;
       border-bottom: 1px solid var(--border);
     }
@@ -66,7 +66,7 @@
       backdrop-filter: blur(8px);
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
       color: #fde68a;
     }
@@ -76,9 +76,9 @@
       color: var(--ink);
       border: 1px solid var(--border);
       backdrop-filter: blur(8px);
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -103,7 +103,7 @@
       background: var(--panel);
       color: var(--ink);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
@@ -115,9 +115,11 @@
       border-color: var(--cyan);
     }
     .info-panel {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
       padding: 14px 16px;
+    }
+    .info-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -126,7 +128,7 @@
     }
     .info-text { flex: 1; min-width: 240px; }
     .info-text h3 { margin: 0 0 4px; font-size: 1rem; color: var(--cyan); }
-    .info-text p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: #cbd5e1; }
+    .info-text p { margin: 0; font-size: 0.86rem; line-height: 1.48; color: #cbd5e1; }
     .audio-btn {
       background: var(--accent);
       color: #0f172a;
@@ -137,6 +139,13 @@
       font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
+    }
+    .apa-note {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      font-size: 0.74rem;
+      color: var(--muted);
     }
     .qr-modal {
       position: fixed;
@@ -150,7 +159,7 @@
     }
     .qr-modal.open { display: flex; }
     .qr-card {
-      background: #fff;
+      background: #ffffff;
       color: #0f172a;
       border-radius: 16px;
       padding: 20px;
@@ -161,7 +170,7 @@
     .qr-close {
       margin-top: 8px;
       background: #0f172a;
-      color: #fff;
+      color: #ffffff;
       border: none;
       padding: 8px 16px;
       border-radius: 8px;
@@ -178,24 +187,32 @@
     <div class="hud-top">
       <span class="pill">CONEXIÓN 2 · RA 1: Línea del Tiempo 3D</span>
       <div class="btn-row">
-        <button class="hud-btn" id="cam-btn" onclick="toggleAR()">📷 Activar Cámara RA</button>
+        <button class="hud-btn" onclick="changeZoom(-0.15)">➖ Alejar</button>
+        <button class="hud-btn" onclick="changeZoom(0.15)">➕ Acercar</button>
+        <button class="hud-btn" id="spin-btn" onclick="toggleSpin()">⏸ Giro</button>
+        <button class="hud-btn" id="cam-btn" onclick="toggleAR()">📷 Cámara RA</button>
         <button class="hud-btn" onclick="openQR()">📱 Código QR</button>
       </div>
     </div>
 
     <div class="hud-bottom">
       <button class="node-btn active" onclick="focusNode(0)">1966 · ELIZA</button>
-      <button class="node-btn" onclick="focusNode(1)">2011 · PLN Estadístico</button>
+      <button class="node-btn" onclick="focusNode(1)">2011–2016 · PLN Estadístico</button>
       <button class="node-btn" onclick="focusNode(2)">2017+ · Transformers</button>
     </div>
   </div>
 
   <div class="info-panel">
-    <div class="info-text">
-      <h3 id="node-title">1966 · ELIZA (Modelo 3D: Cubo de Reglas)</h3>
-      <p id="node-desc">Arrastra el espacio 3D para rotar la línea del tiempo. ELIZA representaba un árbol rígido de reglas IF-THEN sin memoria ni comprensión real.</p>
+    <div class="info-row">
+      <div class="info-text">
+        <h3 id="node-title">1966 · ELIZA (Modelo 3D: Cubo de Reglas)</h3>
+        <p id="node-desc">Arrastra el espacio 3D o haz clic sobre cualquier figura para explorarla. ELIZA operaba mediante un árbol rígido de reglas sin memoria ni comprensión real (Weizenbaum, 1966).</p>
+      </div>
+      <button class="audio-btn" id="guide-btn" onclick="speakNode()">🔊 Audio Guía 3D</button>
     </div>
-    <button class="audio-btn" id="guide-btn" onclick="speakNode()">🔊 Audio Guía 3D</button>
+    <div class="apa-note">
+      <strong>Referencias (APA 7):</strong> Realidad Aumentada Web basada en la integración en tiempo real de objetos 3D (Azuma, 1997); hitos históricos de ELIZA (Weizenbaum, 1966) y Transformers (Vaswani et al., 2017).
+    </div>
   </div>
 
   <div class="qr-modal" id="qr-modal" onclick="if(event.target===this)closeQR()">
@@ -212,38 +229,42 @@
     const nodes = [
       {
         year: "1966",
-        title: "1966 · ELIZA (Modelo 3D: Cubo de Reglas)",
-        desc: "Arrastra el espacio 3D para rotar la línea del tiempo. ELIZA usaba un cubo rígido de reglas IF-THEN: buscaba palabras clave y respondía con plantillas fijas.",
-        audio: "Año 1966: ELIZA. Fue el primer chatbot histórico. Funcionaba como un cubo de reglas rígidas que repetía frases usando palabras clave, sin entender el contexto.",
-        color: "#38bdf8",
-        x: -2.2, y: 0.2, z: 0,
+        title: "1966 · ELIZA (Modelo 3D: Terminal de Reglas)",
+        desc: "Arrastra el espacio 3D o haz clic sobre cualquier figura. ELIZA simulaba diálogo buscando palabras clave y devolviendo plantillas fijas sin aprender (Weizenbaum, 1966).",
+        audio: "Año 1966: ELIZA. Fue el primer programa conversacional histórico. Funcionaba como un cubo de reglas rígidas que repetía plantillas usando palabras clave, sin entender el contexto.",
+        color: "#22c55e",
+        fill: "rgba(34, 197, 94, 0.22)",
+        x: -2.25, y: 0.15, z: 0,
         shape: "cube"
       },
       {
         year: "2011–2016",
-        title: "2011–2016 · PLN Estadístico (Modelo 3D: Esfera de Voz)",
-        desc: "Los asistentes de voz clasifican intenciones y entidades mediante estadística. Funcionan bien en comandos cortos, pero pierden el hilo en conversaciones largas.",
-        audio: "Entre 2011 y 2016 llegaron los asistentes de voz con procesamiento estadístico. Podían identificar intenciones simples como pedir el clima o poner una alarma.",
+        title: "2011–2016 · PLN Estadístico (Modelo 3D: Núcleo Acústico)",
+        desc: "Los asistentes de voz clasifican intenciones y entidades mediante modelos estadísticos. Responden bien a comandos puntuales, pero fallan en diálogos abiertos.",
+        audio: "Entre 2011 y 2016 llegaron los asistentes de voz con procesamiento estadístico. Podían identificar intenciones simples como consultar el clima o programar una alarma.",
         color: "#a78bfa",
-        x: 0, y: -0.25, z: 0.4,
+        fill: "rgba(167, 139, 250, 0.24)",
+        x: 0, y: -0.22, z: 0.45,
         shape: "octa"
       },
       {
         year: "2017+",
         title: "2017+ · Transformers y LLMs (Modelo 3D: Núcleo de Atención)",
-        desc: "Los modelos actuales conectan todos los tokens en paralelo mediante capas de atención, logrando diálogo fluido y generación probabilística.",
-        audio: "Desde 2017, la arquitectura Transformer revolucionó la IA. Analiza miles de tokens en paralelo con atención profunda para generar respuestas coherentes.",
+        desc: "Los modelos actuales procesan tokens en paralelo mediante capas de atención (Vaswani et al., 2017), logrando respuestas fluidas basadas en probabilidad.",
+        audio: "Desde 2017, la arquitectura Transformer revolucionó la inteligencia artificial. Analiza miles de tokens en paralelo con atención profunda para predecir respuestas coherentes.",
         color: "#f59e0b",
-        x: 2.2, y: 0.25, z: 0,
+        fill: "rgba(245, 158, 11, 0.24)",
+        x: 2.25, y: 0.18, z: 0,
         shape: "star"
       }
     ];
 
     let activeIdx = 0;
-    let rotY = 0.25, rotX = 0.15;
-    let targetRotY = 0.25;
-    let dragging = false, lastX = 0, lastY = 0;
+    let rotY = 0.22, rotX = 0.18, targetRotY = 0.22;
+    let zoom = 1.0, autoSpin = true;
+    let dragging = false, moved = false, lastX = 0, lastY = 0;
     let t = 0;
+    let screenCenters = [];
 
     const canvas = document.getElementById('scene');
     const ctx = canvas.getContext('2d');
@@ -258,138 +279,178 @@
     resize();
 
     canvas.addEventListener('pointerdown', e => {
-      dragging = true;
+      dragging = true; moved = false;
       lastX = e.clientX; lastY = e.clientY;
     });
     window.addEventListener('pointermove', e => {
       if (!dragging) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
       targetRotY += dx * 0.008;
-      rotX = Math.max(-0.8, Math.min(0.8, rotX + dy * 0.006));
+      rotX = Math.max(-0.85, Math.min(0.85, rotX + dy * 0.006));
       lastX = e.clientX; lastY = e.clientY;
     });
-    window.addEventListener('pointerup', () => dragging = false);
+    window.addEventListener('pointerup', e => {
+      if (dragging && !moved) {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.clientX - r.left;
+        const cy = e.clientY - r.top;
+        screenCenters.forEach((sc, idx) => {
+          if (Math.hypot(cx - sc.sx, cy - sc.sy) < 52) focusNode(idx);
+        });
+      }
+      dragging = false;
+    });
+
+    function changeZoom(delta) {
+      zoom = Math.max(0.65, Math.min(1.5, zoom + delta));
+    }
+
+    function toggleSpin() {
+      autoSpin = !autoSpin;
+      const btn = document.getElementById('spin-btn');
+      btn.textContent = autoSpin ? '⏸ Giro' : '▶ Giro';
+      btn.classList.toggle('active', !autoSpin);
+    }
 
     function project(x, y, z, w, h) {
       const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-      let x1 = x * cosY - z * sinY;
-      let z1 = z * cosY + x * sinY;
-      let y1 = y * cosX - z1 * sinX;
-      let z2 = z1 * cosX + y * sinX;
-      const fov = 420;
-      const dist = 5.5 + z2;
-      const scale = fov / Math.max(1.2, dist);
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+      const y1 = y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + y * sinX;
+      const fov = 430 * zoom;
+      const scale = fov / Math.max(1.2, 5.6 + z2);
       return { sx: w / 2 + x1 * scale, sy: h / 2 + y1 * scale, scale, z: z2 };
     }
 
-    function drawWireCube(cx, cy, cz, size, color, spin) {
-      const w = canvas.width / devicePixelRatio;
-      const h = canvas.height / devicePixelRatio;
+    function drawShadedCube(cx, cy, cz, size, strokeColor, fillColor, spin, w, h) {
       const pts = [];
       const cs = Math.cos(spin), sn = Math.sin(spin);
       for (let i = 0; i < 8; i++) {
-        let lx = ((i & 1) ? 1 : -1) * size;
-        let ly = ((i & 2) ? 1 : -1) * size;
-        let lz = ((i & 4) ? 1 : -1) * size;
-        let rx = lx * cs - lz * sn;
-        let rz = lz * cs + lx * sn;
+        const lx = ((i & 1) ? 1 : -1) * size;
+        const ly = ((i & 2) ? 1 : -1) * size;
+        const lz = ((i & 4) ? 1 : -1) * size;
+        const rx = lx * cs - lz * sn;
+        const rz = lz * cs + lx * sn;
         pts.push(project(cx + rx, cy + ly, cz + rz, w, h));
       }
-      const edges = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      edges.forEach(([a,b]) => {
+      const faces = [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]];
+      ctx.fillStyle = fillColor;
+      faces.forEach(f => {
         ctx.beginPath();
-        ctx.moveTo(pts[a].sx, pts[a].sy);
-        ctx.lineTo(pts[b].sx, pts[b].sy);
-        ctx.stroke();
+        ctx.moveTo(pts[f[0]].sx, pts[f[0]].sy);
+        f.slice(1).forEach(idx => ctx.lineTo(pts[idx].sx, pts[idx].sy));
+        ctx.closePath();
+        ctx.fill();
+      });
+      const edges = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2;
+      edges.forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(pts[a].sx, pts[a].sy); ctx.lineTo(pts[b].sx, pts[b].sy); ctx.stroke();
       });
     }
 
-    function drawOcta(cx, cy, cz, size, color, spin) {
-      const w = canvas.width / devicePixelRatio;
-      const h = canvas.height / devicePixelRatio;
-      const raw = [[0,-1.2,0],[0,1.2,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
+    function drawShadedOcta(cx, cy, cz, size, strokeColor, fillColor, spin, w, h) {
+      const raw = [[0,-1.25,0],[0,1.25,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
       const cs = Math.cos(spin), sn = Math.sin(spin);
       const pts = raw.map(([lx, ly, lz]) => {
-        let rx = lx * size * cs - lz * size * sn;
-        let rz = lz * size * cs + lx * size * sn;
+        const rx = lx * size * cs - lz * size * sn;
+        const rz = lz * size * cs + lx * size * sn;
         return project(cx + rx, cy + ly * size, cz + rz, w, h);
       });
-      const edges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      edges.forEach(([a,b]) => {
+      const faces = [[0,2,4],[0,4,3],[0,3,5],[0,5,2],[1,2,4],[1,4,3],[1,3,5],[1,5,2]];
+      ctx.fillStyle = fillColor;
+      faces.forEach(([a,b,c]) => {
         ctx.beginPath();
         ctx.moveTo(pts[a].sx, pts[a].sy);
         ctx.lineTo(pts[b].sx, pts[b].sy);
-        ctx.stroke();
+        ctx.lineTo(pts[c].sx, pts[c].sy);
+        ctx.closePath();
+        ctx.fill();
+      });
+      const edges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2;
+      edges.forEach(([a, b]) => {
+        ctx.beginPath(); ctx.moveTo(pts[a].sx, pts[a].sy); ctx.lineTo(pts[b].sx, pts[b].sy); ctx.stroke();
       });
     }
 
     function render() {
-      t += 0.02;
+      t += 0.022;
       rotY += (targetRotY - rotY) * 0.08;
-      if (!dragging) targetRotY += 0.0025;
+      if (!dragging && autoSpin) targetRotY += 0.0024;
 
       const w = canvas.width / devicePixelRatio;
       const h = canvas.height / devicePixelRatio;
       ctx.clearRect(0, 0, w, h);
 
-      // Grid 3D floor
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      // Rejilla 3D
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
       ctx.lineWidth = 1;
       for (let g = -3; g <= 3; g += 0.75) {
-        const a = project(g, 1.3, -2.5, w, h);
-        const b = project(g, 1.3, 2.5, w, h);
+        const a = project(g, 1.28, -2.4, w, h);
+        const b = project(g, 1.28, 2.4, w, h);
         ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
-        const c = project(-3, 1.3, g * 0.8, w, h);
-        const d = project(3, 1.3, g * 0.8, w, h);
+        const c = project(-3, 1.28, g * 0.8, w, h);
+        const d = project(3, 1.28, g * 0.8, w, h);
         ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
       }
 
-      // Timeline spine
-      const p0 = project(nodes[0].x, nodes[0].y, nodes[0].z, w, h);
-      const p1 = project(nodes[1].x, nodes[1].y, nodes[1].z, w, h);
-      const p2 = project(nodes[2].x, nodes[2].y, nodes[2].z, w, h);
-      ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+      // Eje de línea del tiempo
+      const spine = nodes.map(n => project(n.x, n.y, n.z, w, h));
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.42)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(p0.sx, p0.sy);
-      ctx.lineTo(p1.sx, p1.sy);
-      ctx.lineTo(p2.sx, p2.sy);
+      ctx.moveTo(spine[0].sx, spine[0].sy);
+      ctx.lineTo(spine[1].sx, spine[1].sy);
+      ctx.lineTo(spine[2].sx, spine[2].sy);
       ctx.stroke();
 
-      // Draw 3D nodes
+      screenCenters = [];
       nodes.forEach((n, idx) => {
         const isAct = idx === activeIdx;
-        const bob = Math.sin(t + idx * 1.5) * 0.08;
+        const bob = Math.sin(t + idx * 1.6) * 0.08;
         const size = isAct ? 0.56 : 0.4;
         const p = project(n.x, n.y + bob, n.z, w, h);
+        screenCenters.push(p);
 
-        // Glow halo
-        const grad = ctx.createRadialGradient(p.sx, p.sy, 4, p.sx, p.sy, isAct ? 64 : 38);
+        const grad = ctx.createRadialGradient(p.sx, p.sy, 4, p.sx, p.sy, isAct ? 68 : 40);
         grad.addColorStop(0, n.color + '66');
         grad.addColorStop(1, 'transparent');
         ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, isAct ? 64 : 38, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, isAct ? 68 : 40, 0, Math.PI * 2); ctx.fill();
 
-        if (n.shape === 'cube') drawWireCube(n.x, n.y + bob, n.z, size, n.color, t * 0.9);
-        else if (n.shape === 'octa') drawOcta(n.x, n.y + bob, n.z, size * 1.1, n.color, -t * 1.1);
-        else {
-          drawWireCube(n.x, n.y + bob, n.z, size * 0.85, n.color, t * 1.2);
-          drawOcta(n.x, n.y + bob, n.z, size * 1.15, '#fde68a', -t * 0.8);
+        if (n.shape === 'cube') {
+          drawShadedCube(n.x, n.y + bob, n.z, size, n.color, n.fill, t * 0.85, w, h);
+          if (Math.sin(t * 3) > 0) {
+            ctx.fillStyle = '#86efac';
+            ctx.fillRect(p.sx - 4, p.sy - 2, 8, 3);
+          }
+        } else if (n.shape === 'octa') {
+          drawShadedOcta(n.x, n.y + bob, n.z, size * 1.12, n.color, n.fill, -t * 1.05, w, h);
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(p.sx, p.sy, (28 + Math.sin(t * 2.5) * 6) * zoom, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          drawShadedCube(n.x, n.y + bob, n.z, size * 0.82, n.color, n.fill, t * 1.1, w, h);
+          drawShadedOcta(n.x, n.y + bob, n.z, size * 1.15, '#fde68a', 'rgba(56, 189, 248, 0.16)', -t * 0.75, w, h);
+          for (let s = 0; s < 3; s++) {
+            const ang = t * 1.6 + s * 2.09;
+            const sat = project(n.x + Math.cos(ang) * 0.9, n.y + bob + Math.sin(ang * 2) * 0.2, n.z + Math.sin(ang) * 0.9, w, h);
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(sat.sx, sat.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
         }
 
-        // Year label
         ctx.fillStyle = isAct ? '#ffffff' : '#cbd5e1';
         ctx.font = `700 ${isAct ? 13 : 11}px system-ui`;
         ctx.textAlign = 'center';
-        ctx.fillText(n.year, p.sx, p.sy + (isAct ? 58 : 44));
+        ctx.fillText(n.year, p.sx, p.sy + (isAct ? 62 : 46));
       });
 
       requestAnimationFrame(render);
@@ -407,11 +468,15 @@
 
     function speakNode() {
       if (!('speechSynthesis' in window)) return;
+      const btn = document.getElementById('guide-btn');
       speechSynthesis.cancel();
       const utt = new SpeechSynthesisUtterance(nodes[activeIdx].audio);
       utt.lang = 'es-MX';
       const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('es'));
       if (v) utt.voice = v;
+      btn.textContent = '🔊 Reproduciendo...';
+      utt.onend = () => { btn.textContent = '🔊 Audio Guía 3D'; };
+      utt.onerror = () => { btn.textContent = '🔊 Audio Guía 3D'; };
       speechSynthesis.speak(utt);
     }
 
@@ -424,7 +489,7 @@
         camStream = null;
         video.style.display = 'none';
         btn.classList.remove('active');
-        btn.textContent = '📷 Activar Cámara RA';
+        btn.textContent = '📷 Cámara RA';
         return;
       }
       try {
@@ -432,7 +497,7 @@
         video.srcObject = camStream;
         video.style.display = 'block';
         btn.classList.add('active');
-        btn.textContent = '⏹ Salir de Cámara RA';
+        btn.textContent = '⏹ Salir RA';
       } catch (err) {
         alert('Para usar la cámara RA en vivo, abre este enlace directamente en tu navegador móvil o concede permiso de cámara.');
       }
