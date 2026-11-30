@@ -104,8 +104,31 @@
       color: var(--ink);
       font-size: 0.9rem;
       cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .choice-btn:hover:not(:disabled) { border-color: var(--violet); background: var(--violet-soft); }
+    .choice-btn:hover:not(:disabled) { border-color: var(--violet); background: var(--violet-soft); transform: translateX(3px); }
+    .sc-prog-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .sc-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #10b981);
+      transition: width 0.3s ease;
+    }
+    .shield-rank-card {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
     .choice-btn:disabled { cursor: default; opacity: 0.9; }
     .choice-btn.picked-ok { border-color: #22c55e; background: #dcfce7; }
     .choice-btn.picked-bad { border-color: #ef4444; background: #fee2e2; }
@@ -285,6 +308,7 @@
         <h2 id="sc-title">Cargando escenario...</h2>
         <button type="button" class="ghost-btn" id="gen-dilema-btn" onclick="generateGeminiDilemma()">✨ Nuevo dilema con Gemini</button>
       </div>
+      <div class="sc-prog-track" aria-hidden="true"><div class="sc-prog-fill" id="sc-prog-fill"></div></div>
       <div class="scenario" id="sc-text"></div>
       <div class="choices" id="sc-choices"></div>
 
@@ -432,6 +456,7 @@
       answered = false;
       const s = scenarios[idx];
       document.getElementById('sc-title').textContent = `Escenario ${idx + 1} de ${scenarios.length} · ${s.title}${s.isGemini ? ' (✨ Gemini)' : ''}`;
+      document.getElementById('sc-prog-fill').style.width = `${Math.round((idx / scenarios.length) * 100)}%`;
       document.getElementById('sc-text').textContent = s.text;
       document.getElementById('sc-feedback').innerHTML = '';
       document.getElementById('free-dilema').value = '';
@@ -445,25 +470,39 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'choice-btn';
+        btn.dataset.ok = opt.ok ? 'true' : 'false';
         btn.textContent = opt.txt;
         btn.onclick = () => {
           if (answered) return;
           answered = true;
-          box.querySelectorAll('button').forEach(b => b.disabled = true);
+          box.querySelectorAll('button').forEach(b => {
+            b.disabled = true;
+            if (!opt.ok && b.dataset.ok === 'true') b.classList.add('picked-ok');
+          });
           btn.classList.add(opt.ok ? 'picked-ok' : 'picked-bad');
           if (opt.ok) {
             score++;
             EbookIA.Core.addXP(10, "Dilema resuelto");
           }
+          document.getElementById('sc-prog-fill').style.width = `${Math.round(((idx + 1) / scenarios.length) * 100)}%`;
           updateScorePill();
+          let rankHtml = '';
           if (idx >= scenarios.length - 1) {
             dilemasDone = true;
             checkBadgeM4();
+            const pct = Math.round((score / scenarios.length) * 100);
+            const tier = pct >= 85 ? '🛡️ Escudo Maestro' : pct >= 60 ? '🛡️ Escudo Sólido' : '🛡️ Escudo en Entrenamiento';
+            rankHtml = `
+              <div class="shield-rank-card">
+                <strong>${tier} (${score}/${scenarios.length} · ${pct}%)</strong>
+                <div>• Protege siempre datos personales y de compañeros.<br/>• Cuestiona citas inventadas y posibles sesgos.<br/>• Usa la IA como guía de estudio, no para copiar tareas.</div>
+              </div>
+            `;
           }
           const nextHtml = idx < scenarios.length - 1
             ? `<button type="button" class="next-btn" onclick="nextScenario()">Siguiente escenario →</button>`
-            : `<button type="button" class="next-btn" onclick="restartSc()">Repetir misión</button>`;
-          document.getElementById('sc-feedback').innerHTML = `<div class="fb ${opt.ok ? 'ok' : 'bad'}">${esc(opt.why)}</div>${nextHtml}`;
+            : `<button type="button" class="next-btn" onclick="restartSc()">Jugar de nuevo</button>`;
+          document.getElementById('sc-feedback').innerHTML = `<div class="fb ${opt.ok ? 'ok' : 'bad'}">${esc(opt.why)}</div>${rankHtml}${nextHtml}`;
         };
         box.appendChild(btn);
       });
