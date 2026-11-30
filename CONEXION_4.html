@@ -244,7 +244,7 @@
           <button type="button" class="hud-btn" id="cam-btn" onclick="toggleAR()">📷 Cámara RA</button>
           <button type="button" class="hud-btn" onclick="openQR()">📱 Marcador QR</button>
           <button type="button" class="hud-btn" id="view2d-btn" onclick="toggle2D()">📋 Vista 2D</button>
-          <a class="hud-btn" href="ra2_viaje_prompt_3d.html" target="_blank" rel="noopener">↗ Pantalla completa</a>
+          <a class="hud-btn" href="CONEXION_4.html" target="_blank" rel="noopener">↗ Pantalla completa</a>
         </div>
       </div>
 
@@ -583,7 +583,7 @@
     }
 
     function openQR() {
-      const url = (window.EBOOK_CONFIG?.baseUrl || 'https://danieljuarez-ai.github.io/ebook-ia/') + 'ra2_viaje_prompt_3d.html';
+      const url = (window.EBOOK_CONFIG?.baseUrl || 'https://danieljuarez-ai.github.io/ebook-ia/') + 'CONEXION_4.html';
       document.getElementById('qr-url').textContent = url;
       document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
       document.getElementById('qr-modal').classList.add('open');
