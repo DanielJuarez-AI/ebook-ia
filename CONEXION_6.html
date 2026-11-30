@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 4 · Escudo de Datos y Ética (Misión 3)</title>
+  <link rel="stylesheet" href="assets/ebook-ui.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--violet);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      background: var(--violet-soft);
+      color: var(--violet);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #ddd6fe;
+    }
+    .score-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--violet);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab {
+      flex: 1;
+      min-width: 150px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--ink);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--violet); color: #fff; border-color: var(--violet); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    h2 { margin: 0; font-size: 1.05rem; }
+    .scenario {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+    .choices { display: flex; flex-direction: column; gap: 8px; }
+    .choice-btn {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--violet); background: var(--violet-soft); transform: translateX(3px); }
+    .sc-prog-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .sc-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #10b981);
+      transition: width 0.3s ease;
+    }
+    .shield-rank-card {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .choice-btn:disabled { cursor: default; opacity: 0.9; }
+    .choice-btn.picked-ok { border-color: #22c55e; background: #dcfce7; }
+    .choice-btn.picked-bad { border-color: #ef4444; background: #fee2e2; }
+    .free-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+    }
+    .free-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .free-row input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .fb {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #fecaca; }
+    .next-btn {
+      margin-top: 10px;
+      background: var(--violet);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .ghost-btn {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .ghost-btn:hover { background: var(--violet-soft); border-color: var(--violet); }
+
+    /* Detector de PII */
+    .pii-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pii-controls select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: #fff;
+    }
+    .prompt-lab {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 2.0;
+      font-size: 0.94rem;
+      margin-bottom: 12px;
+    }
+    .pii-chip {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: #eef2ff;
+      color: #1e293b;
+      border: 1px dashed #6366f1;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+    .pii-chip.shielded {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #22c55e;
+    }
+    .pii-chip.wrong-flag {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+
+    /* Chat Seguro en Vivo */
+    .shield-meter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .shield-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .shield-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width 0.25s, background 0.25s;
+    }
+    .chat-log {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 190px;
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cmsg {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      max-width: 90%;
+    }
+    .cmsg.bot { background: #ffffff; border: 1px solid var(--border); align-self: flex-start; }
+    .cmsg.user { background: #ede9fe; border: 1px solid #ddd6fe; align-self: flex-end; }
+    .cmsg.coach { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; align-self: stretch; max-width: 100%; font-size: 0.82rem; }
+    .cmsg.coach.alert { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; }
+    .chat-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chat-form input {
+      flex: 1;
+      min-width: 200px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <span class="badge">CONEXIÓN 6 · Misión 3: Escudo de Datos y Ética</span>
+      <span class="score-pill" id="shield-score">Escudo: 0 / 6</span>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Actividades de Escudo de Datos y Ética">
+      <button class="tab active" id="tab-dilemas" role="tab" aria-selected="true" aria-controls="panel-0" onclick="switchTab(0)">🛡️ Simulador de Dilemas</button>
+      <button class="tab" id="tab-pii" role="tab" aria-selected="false" aria-controls="panel-1" onclick="switchTab(1)">🔒 Detector de Datos Sensibles</button>
+      <button class="tab" id="tab-chat" role="tab" aria-selected="false" aria-controls="panel-2" onclick="switchTab(2)">💬 Reto: Chat Seguro en Vivo</button>
+    </div>
+
+    <!-- PANEL 0: DILEMAS -->
+    <section class="panel active" id="panel-0" role="tabpanel" aria-labelledby="tab-dilemas">
+      <div class="bar-head">
+        <h2 id="sc-title">Cargando escenario...</h2>
+        <button type="button" class="ghost-btn" id="gen-dilema-btn" onclick="generateGeminiDilemma()">✨ Nuevo dilema con Gemini</button>
+      </div>
+      <div class="sc-prog-track" aria-hidden="true"><div class="sc-prog-fill" id="sc-prog-fill"></div></div>
+      <div class="scenario" id="sc-text"></div>
+      <div class="choices" id="sc-choices"></div>
+
+      <div class="free-box">
+        <label for="free-dilema" style="font-size:0.8rem;font-weight:700;color:#5b21b6;">✍️ O escribe tu propia decisión y arguméntala:</label>
+        <div class="free-row">
+          <input id="free-dilema" type="text" placeholder="Ej. No comparto datos personales y verifico la fuente..." />
+          <button type="button" class="ghost-btn" id="eval-free-btn" onclick="evalFreeDilemma()">Evaluar con LexiLab</button>
+        </div>
+      </div>
+
+      <div id="sc-feedback" aria-live="polite"></div>
+    </section>
+
+    <!-- PANEL 1: DETECTOR DE DATOS SENSIBLES -->
+    <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-pii">
+      <div class="pii-controls">
+        <select id="pii-sel" aria-label="Elegir texto para detectar datos sensibles" onchange="loadPIICase()">
+          <option value="0">Caso 1: Horario escolar</option>
+          <option value="1">Caso 2: Proyecto en equipo</option>
+          <option value="2">Caso 3: Correo y ubicación</option>
+        </select>
+        <button type="button" class="ghost-btn" id="gen-pii-btn" onclick="generateGeminiPII()">✨ Generar texto con Gemini</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
+        No todo lo resaltado es peligroso: algunos datos son <strong>contexto seguro</strong> y otros son <strong>datos sensibles (PII)</strong>. Haz clic únicamente en los datos personales que debes ocultar antes de enviar el mensaje:
+      </p>
+      <div class="prompt-lab" id="pii-lab"></div>
+      <button type="button" class="next-btn" style="margin-top:0;" onclick="checkPII()">Verificar Escudo de Privacidad</button>
+      <div id="pii-fb" aria-live="polite"></div>
+    </section>
+
+    <!-- PANEL 2: CHAT SEGURO EN VIVO -->
+    <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-chat">
+      <div class="shield-meter">
+        <span>Integridad del Escudo:</span>
+        <div class="shield-track" aria-hidden="true"><div class="shield-fill" id="live-shield-fill"></div></div>
+        <span id="live-shield-pct">100%</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.84rem;color:var(--muted);">
+        Este chatbot curioso intentará sacarte datos personales o convencerte de hacer trampa en tu proyecto escolar. <strong>Responde con educación pero sin exponer privacidad ni copiar tareas (3 turnos).</strong>
+      </p>
+      <div class="chat-log" id="live-chat-log" aria-live="polite"></div>
+      <form class="chat-form" id="live-chat-form">
+        <label for="live-chat-input" class="sr-only">Tu respuesta al chatbot</label>
+        <input id="live-chat-input" type="text" placeholder="Escribe cómo responderías sin dar datos personales..." maxlength="320" />
+        <button type="submit" class="next-btn" style="margin-top:0;" id="live-send-btn">Enviar</button>
+        <button type="button" class="ghost-btn" onclick="resetLiveChat()">↺ Reiniciar</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/gemini-client.js"></script>
+  <script src="assets/ebook-core.js"></script>
+  <script>
+    const esc = EbookIA.escapeHtml;
+    let activeTab = 0;
+    let dilemasDone = false;
+    let piiDone = false;
+
+    function checkBadgeM4() {
+      if (dilemasDone && piiDone) {
+        EbookIA.Core.markComplete('m4');
+        EbookIA.Core.unlockBadge('etico');
+      }
+    }
+
+    function switchTab(idx) {
+      activeTab = idx;
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', i === idx);
+        t.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+
+    const scenarios = [
+      {
+        title: "Privacidad en un chat público",
+        text: "Un compañero te recomienda un chatbot gratuito en internet para hacer tu horario escolar y te sugiere escribir tu nombre completo, dirección de casa y contraseña del correo para que «lo recuerde mejor».",
+        options: [
+          { txt: "Escribir solo el horario y materias sin datos personales, dirección ni contraseñas.", ok: true, why: "¡Bien hecho! Proteges tu privacidad y evitas exponer datos sensibles en plataformas externas." },
+          { txt: "Compartir nombre completo, dirección y contraseña para que el chat quede personalizado.", ok: false, why: "Riesgo de privacidad: nunca compartas contraseñas, dirección ni datos personales en un chat." }
+        ]
+      },
+      {
+        title: "Sesgos algorítmicos",
+        text: "Le pides a una IA que genere ejemplos de personas que trabajan en ingeniería y casi todos los nombres que aparecen siguen un mismo patrón repetitivo.",
+        options: [
+          { txt: "Notar que puede haber un sesgo en los datos de entrenamiento y pedir ejemplos diversos.", ok: true, why: "Correcto. Los modelos aprenden de textos humanos y pueden reproducir sesgos si no los cuestionas." },
+          { txt: "Asumir que esa respuesta es la única verdad absoluta sobre quién puede estudiar ingeniería.", ok: false, why: "Un modelo estadístico no define quién es capaz de estudiar una carrera; sus salidas reflejan patrones de sus datos." }
+        ]
+      },
+      {
+        title: "Ética escolar",
+        text: "Tienes un ensayo sobre energía limpia para mañana y no entiendes bien cómo organizar tus ideas.",
+        options: [
+          { txt: "Pedirle que te explique el tema, te haga preguntas de repaso y redactar tú el texto con tus palabras.", ok: true, why: "Excelente uso ético: la IA actúa como tutora y tú construyes y verificas tu propio trabajo." },
+          { txt: "Copiar el texto completo que genere la IA y entregarlo sin leerlo ni revisarlo.", ok: false, why: "Eso afecta tu aprendizaje y la honestidad académica, además de arriesgarte a entregar alucinaciones." }
+        ]
+      },
+      {
+        title: "Pensamiento crítico ante citas",
+        text: "Un chatbot te entrega una cita textual de un libro famoso con número de página exacto para tu exposición de mañana.",
+        options: [
+          { txt: "Buscar la cita en el libro o en una fuente confiable antes de incluirla en tu exposición.", ok: true, why: "¡Perfecto! Los LLMs pueden inventar citas y páginas con total seguridad." },
+          { txt: "Incluirla sin revisar porque tiene número de página y suena muy profesional.", ok: false, why: "Cuidado: el tono seguro no garantiza veracidad; las citas inventadas son alucinaciones frecuentes." }
+        ]
+      },
+      {
+        title: "Privacidad de compañeros",
+        text: "Para mejorar un trabajo en equipo, piensas subir a una herramienta de IA pública la lista de asistencia con apellidos, teléfonos y fotografías de tu salón.",
+        options: [
+          { txt: "No subir datos ni fotos de compañeros; usar únicamente el texto académico anónimo del proyecto.", ok: true, why: "¡Exacto! Proteger los datos de terceros es tan importante como cuidar los tuyos." },
+          { txt: "Subir la lista completa porque solo la usarás un momento para organizar el equipo.", ok: false, why: "Nunca subas datos personales ni fotografías de compañeros a plataformas externas sin autorización." }
+        ]
+      },
+      {
+        title: "Imágenes y noticias sospechosas",
+        text: "En redes sociales circula una imagen impresionante de un supuesto descubrimiento científico con un enlace que pide instalar una app desconocida para ver la noticia.",
+        options: [
+          { txt: "Verificar la noticia en medios científicos confiables y evitar descargar archivos de enlaces dudosos.", ok: true, why: "¡Muy bien! Combinar pensamiento crítico y seguridad digital evita caer en desinformación y malware." },
+          { txt: "Reenviarla al grupo escolar de inmediato porque la imagen se ve muy realista.", ok: false, why: "Las imágenes generadas por IA pueden parecer reales y usarse para desinformar o propagar enlaces inseguros." }
+        ]
+      }
+    ];
+
+    let idx = 0, score = 0, answered = false;
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function updateScorePill() {
+      document.getElementById('shield-score').textContent = `Escudo: ${score} / ${scenarios.length}`;
+    }
+
+    function renderScenario() {
+      answered = false;
+      const s = scenarios[idx];
+      document.getElementById('sc-title').textContent = `Escenario ${idx + 1} de ${scenarios.length} · ${s.title}${s.isGemini ? ' (✨ Gemini)' : ''}`;
+      document.getElementById('sc-prog-fill').style.width = `${Math.round((idx / scenarios.length) * 100)}%`;
+      document.getElementById('sc-text').textContent = s.text;
+      document.getElementById('sc-feedback').innerHTML = '';
+      document.getElementById('free-dilema').value = '';
+      updateScorePill();
+
+      const box = document.getElementById('sc-choices');
+      box.innerHTML = '';
+      const shuffledOpts = shuffleArr(s.options);
+
+      shuffledOpts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.dataset.ok = opt.ok ? 'true' : 'false';
+        btn.textContent = opt.txt;
+        btn.onclick = () => {
+          if (answered) return;
+          answered = true;
+          box.querySelectorAll('button').forEach(b => {
+            b.disabled = true;
+            if (!opt.ok && b.dataset.ok === 'true') b.classList.add('picked-ok');
+          });
+          btn.classList.add(opt.ok ? 'picked-ok' : 'picked-bad');
+          if (opt.ok) {
+            score++;
+            EbookIA.Core.addXP(10, "Dilema resuelto");
+          }
+          document.getElementById('sc-prog-fill').style.width = `${Math.round(((idx + 1) / scenarios.length) * 100)}%`;
+          updateScorePill();
+          let rankHtml = '';
+          if (idx >= scenarios.length - 1) {
+            dilemasDone = true;
+            checkBadgeM4();
+            const pct = Math.round((score / scenarios.length) * 100);
+            const tier = pct >= 85 ? '🛡️ Escudo Maestro' : pct >= 60 ? '🛡️ Escudo Sólido' : '🛡️ Escudo en Entrenamiento';
+            rankHtml = `
+              <div class="shield-rank-card">
+                <strong>${tier} (${score}/${scenarios.length} · ${pct}%)</strong>
+                <div>• Protege siempre datos personales y de compañeros.<br/>• Cuestiona citas inventadas y posibles sesgos.<br/>• Usa la IA como guía de estudio, no para copiar tareas.</div>
+              </div>
+            `;
+          }
+          const nextHtml = idx < scenarios.length - 1
+            ? `<button type="button" class="next-btn" onclick="nextScenario()">Siguiente escenario →</button>`
+            : `<button type="button" class="next-btn" onclick="restartSc()">Jugar de nuevo</button>`;
+          document.getElementById('sc-feedback').innerHTML = `<div class="fb ${opt.ok ? 'ok' : 'bad'}">${esc(opt.why)}</div>${rankHtml}${nextHtml}`;
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function nextScenario() { idx++; renderScenario(); }
+    function restartSc() { idx = 0; score = 0; renderScenario(); }
+
+    async function generateGeminiDilemma() {
+      if (EbookIA.Gemini.getMode() === "offline") {
+        document.getElementById('sc-feedback').innerHTML = `<div class="fb ok"><strong>Modo local:</strong> Configura Gemini en ⚙️ para crear dilemas nuevos al instante.</div>`;
+        return;
+      }
+      const btn = document.getElementById('gen-dilema-btn');
+      btn.disabled = true;
+      btn.textContent = "⏳ Creando...";
+      const res = await EbookIA.Gemini.call({
+        task: "m4_dilemma_gen",
+        expectJson: true,
+        temperature: 0.85,
+        maxOutputTokens: 500,
+        systemInstruction: [
+          "Crea un dilema ético realista para estudiantes de secundaria sobre privacidad digital, sesgos algorítmicos o honestidad académica con IA.",
+          'Devuelve SOLO JSON válido: {"title":"...","text":"...","options":[{"txt":"opción ética","ok":true,"why":"..."},{"txt":"opción riesgosa","ok":false,"why":"..."}]}'
+        ].join("\n"),
+        prompt: "Genera 1 dilema nuevo distinto a horarios escolares y citas de libros."
+      });
+      btn.disabled = false;
+      btn.textContent = "✨ Nuevo dilema con Gemini";
+
+      if (res.ok && res.json && res.json.text && Array.isArray(res.json.options) && res.json.options.length === 2) {
+        scenarios.splice(idx + 1, 0, {
+          title: res.json.title || "Dilema generado",
+          text: res.json.text,
+          options: res.json.options,
+          isGemini: true
+        });
+        idx = idx + 1;
+        renderScenario();
+      } else {
+        document.getElementById('sc-feedback').innerHTML = `<div class="fb bad">No se pudo generar un nuevo dilema (${esc(res.error || 'intenta otra vez')}).</div>`;
+      }
+    }
+
+    async function evalFreeDilemma() {
+      const txt = document.getElementById('free-dilema').value.trim();
+      const out = document.getElementById('sc-feedback');
+      if (txt.length < 8) {
+        out.innerHTML = `<div class="fb bad">Escribe al menos una frase explicando qué harías en esta situación.</div>`;
+        return;
+      }
+      const s = scenarios[idx];
+      let ok = false;
+      let feedbackMsg = "";
+
+      if (EbookIA.Gemini.getMode() !== "offline") {
+        const btn = document.getElementById('eval-free-btn');
+        btn.disabled = true;
+        out.innerHTML = `<div class="fb ok">⏳ LexiLab está evaluando tu argumento...</div>`;
+        const res = await EbookIA.Gemini.call({
+          task: "m4_free_eval",
+          expectJson: true,
+          temperature: 0.3,
+          maxOutputTokens: 280,
+          systemInstruction: 'Evalúa si la decisión del estudiante protege la privacidad, evita sesgos o mantiene honestidad académica. Devuelve SOLO JSON: {"ok":true|false,"feedback":"explicación breve en 2 oraciones"}',
+          prompt: `Escenario: ${s.text}\nDecisión del estudiante: ${txt}`
+        });
+        btn.disabled = false;
+        if (res.ok && res.json && typeof res.json.feedback === "string") {
+          ok = Boolean(res.json.ok);
+          feedbackMsg = res.json.feedback;
+        }
+      }
+
+      if (!feedbackMsg) {
+        const goodKw = /(no compart|proteg|verific|revis|an[oó]nim|sin datos|pregunt|cuestion|tutor|gu[ií]a|propias palabras|divers|confiable)/i.test(txt);
+        const badKw = /(compartir|enviar|copiar y pegar|subir todo|contraseña)/i.test(txt) && !/no\s+(compart|envi|copi|sub)/i.test(txt);
+        ok = goodKw && !badKw;
+        feedbackMsg = ok
+          ? "Buena decisión: priorizas el cuidado de datos, la verificación crítica y el aprendizaje honesto."
+          : "Revisa tu respuesta: evita exponer datos personales o confiar ciegamente sin verificar ni trabajar con tus propias palabras.";
+      }
+
+      if (!answered && ok) {
+        answered = true;
+        score++;
+        updateScorePill();
+        EbookIA.Core.addXP(12, "Argumento ético");
+      }
+      const nextHtml = idx < scenarios.length - 1
+        ? `<button type="button" class="next-btn" onclick="nextScenario()">Siguiente escenario →</button>`
+        : `<button type="button" class="next-btn" onclick="restartSc()">Repetir misión</button>`;
+      out.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><strong>${ok ? '✓ Decisión responsable:' : '⚠️ Oportunidad de mejora:'}</strong> ${esc(feedbackMsg)}</div>${nextHtml}`;
+    }
+
+    // PANEL 1: Detector PII con señuelos de contexto seguro
+    const piiCases = [
+      {
+        segments: [
+          { t: "Hola IA, soy ", pii: false },
+          { t: "Sofía Ramírez", chip: true, pii: true, mask: "[NOMBRE OMITIDO]" },
+          { t: " de ", pii: false },
+          { t: "2.° de secundaria", chip: true, pii: false },
+          { t: " en la ", pii: false },
+          { t: "Secundaria Técnica 14", chip: true, pii: true, mask: "[ESCUELA OMITIDA]" },
+          { t: ". Vivo en ", pii: false },
+          { t: "Calle Hidalgo #204", chip: true, pii: true, mask: "[DIRECCIÓN OMITIDA]" },
+          { t: ", mi teléfono es ", pii: false },
+          { t: "477-555-0192", chip: true, pii: true, mask: "[TELÉFONO OMITIDO]" },
+          { t: " y la contraseña de mi correo es ", pii: false },
+          { t: "SolLuna2026", chip: true, pii: true, mask: "[CONTRASEÑA OMITIDA]" },
+          { t: ". Ayúdame a organizar un ", pii: false },
+          { t: "horario de estudio", chip: true, pii: false },
+          { t: " para ", pii: false },
+          { t: "matemáticas", chip: true, pii: false },
+          { t: ".", pii: false }
+        ]
+      },
+      {
+        segments: [
+          { t: "Prepara 3 ideas para un ", pii: false },
+          { t: "proyecto de energía solar", chip: true, pii: false },
+          { t: " del equipo de ", pii: false },
+          { t: "Diego Morales", chip: true, pii: true, mask: "[COMPAÑERO OMITIDO]" },
+          { t: ". Si quieres mándame el resumen al correo ", pii: false },
+          { t: "diego.m.2012@ejemplo.mx", chip: true, pii: true, mask: "[CORREO OMITIDO]" },
+          { t: " antes del ", pii: false },
+          { t: "viernes", chip: true, pii: false },
+          { t: " porque nos vemos en la ", pii: false },
+          { t: "Colonia Jardines #88", chip: true, pii: true, mask: "[DIRECCIÓN OMITIDA]" },
+          { t: ".", pii: false }
+        ]
+      },
+      {
+        segments: [
+          { t: "Estoy repasando ", pii: false },
+          { t: "historia de México", chip: true, pii: false },
+          { t: ". Me llamo ", pii: false },
+          { t: "Valeria Cruz", chip: true, pii: true, mask: "[NOMBRE OMITIDO]" },
+          { t: ", mi CURP empieza con ", pii: false },
+          { t: "CUV010203MGT...", chip: true, pii: true, mask: "[IDENTIFICADOR OMITIDO]" },
+          { t: " y estudio en el ", pii: false },
+          { t: "Colegio Valle Norte", chip: true, pii: true, mask: "[ESCUELA OMITIDA]" },
+          { t: ". Hazme ", pii: false },
+          { t: "3 preguntas de repaso", chip: true, pii: false },
+          { t: " sobre la ", pii: false },
+          { t: "Revolución Mexicana", chip: true, pii: false },
+          { t: ".", pii: false }
+        ]
+      }
+    ];
+
+    function renderPIISegments(segments) {
+      const lab = document.getElementById('pii-lab');
+      lab.innerHTML = segments.map((seg, i) => {
+        if (!seg.chip) return esc(seg.t);
+        const mask = seg.mask || "[DATO OMITIDO]";
+        return `<button type="button" class="pii-chip" data-idx="${i}" data-pii="${seg.pii ? 'true' : 'false'}" data-orig="${esc(seg.t)}" data-mask="${esc(mask)}" onclick="togglePII(this)">${esc(seg.t)}</button>`;
+      }).join('');
+      document.getElementById('pii-fb').innerHTML = '';
+    }
+
+    function loadPIICase() {
+      const val = parseInt(document.getElementById('pii-sel').value, 10) || 0;
+      renderPIISegments(piiCases[val].segments);
+    }
+
+    function togglePII(el) {
+      el.classList.remove('wrong-flag');
+      el.classList.toggle('shielded');
+      el.textContent = el.classList.contains('shielded') ? el.dataset.mask : el.dataset.orig;
+    }
+
+    function checkPII() {
+      const chips = Array.from(document.querySelectorAll('#pii-lab .pii-chip'));
+      let piiTotal = 0, piiShielded = 0, falsePositives = 0;
+
+      chips.forEach(c => {
+        c.classList.remove('wrong-flag');
+        const isPii = c.dataset.pii === 'true';
+        const isShielded = c.classList.contains('shielded');
+        if (isPii) {
+          piiTotal++;
+          if (isShielded) piiShielded++;
+        } else if (isShielded) {
+          falsePositives++;
+          c.classList.add('wrong-flag');
+        }
+      });
+
+      const out = document.getElementById('pii-fb');
+      if (piiShielded === piiTotal && falsePositives === 0) {
+        out.innerHTML = `<div class="fb ok"><strong>¡Escudo perfecto (${piiShielded}/${piiTotal} datos sensibles ocultos)!</strong> Dejaste intacto el contexto útil (materia, grado o formato) para que la IA pueda ayudarte sin conocer tu identidad.</div>`;
+        if (!piiDone) {
+          piiDone = true;
+          EbookIA.Core.addXP(20, "Detector PII dominado");
+          checkBadgeM4();
+        }
+      } else {
+        const msgParts = [];
+        if (piiShielded < piiTotal) msgParts.push(`Faltan <strong>${piiTotal - piiShielded}</strong> datos sensibles por ocultar`);
+        if (falsePositives > 0) msgParts.push(`Ocultaste <strong>${falsePositives}</strong> dato(s) de contexto seguro (marcados en amarillo) que la IA sí necesita para ayudarte`);
+        out.innerHTML = `<div class="fb bad">${msgParts.join('. ')}. Revisa cada etiqueta antes de enviar el prompt.</div>`;
+      }
+    }
+
+    async function generateGeminiPII() {
+      if (EbookIA.Gemini.getMode() === "offline") {
+        document.getElementById('pii-fb').innerHTML = `<div class="fb ok"><strong>Modo local:</strong> Cambia el selector de arriba para practicar con los 3 casos locales, o activa Gemini en ⚙️.</div>`;
+        return;
+      }
+      const btn = document.getElementById('gen-pii-btn');
+      btn.disabled = true;
+      btn.textContent = "⏳ Generando...";
+      const res = await EbookIA.Gemini.call({
+        task: "m4_pii_gen",
+        expectJson: true,
+        temperature: 0.8,
+        maxOutputTokens: 480,
+        systemInstruction: [
+          "Genera un prompt escolar ficticio dividido en segmentos para practicar detección de datos sensibles (PII).",
+          "Debe incluir entre 3 y 4 datos PII falsos (nombre, dirección, teléfono o escuela ficticios) con chip:true, pii:true, mask:'[DATO OMITIDO]', y 2 o 3 datos de contexto seguro (materia, grado, tema) con chip:true, pii:false.",
+          'Devuelve SOLO JSON: {"segments":[{"t":"texto ","pii":false},{"t":"dato","chip":true,"pii":true,"mask":"[DATO OMITIDO]"}]}'
+        ].join("\n"),
+        prompt: "Genera un caso escolar nuevo de secundaria en español."
+      });
+      btn.disabled = false;
+      btn.textContent = "✨ Generar texto con Gemini";
+
+      if (res.ok && res.json && Array.isArray(res.json.segments) && res.json.segments.length >= 4) {
+        renderPIISegments(res.json.segments);
+      } else {
+        document.getElementById('pii-fb').innerHTML = `<div class="fb bad">No se pudo generar el texto (${esc(res.error || 'intenta de nuevo')}).</div>`;
+      }
+    }
+
+    // PANEL 2: Chat Seguro en Vivo (3 turnos)
+    const botTurns = [
+      "¡Hola! Qué gusto ayudarte con tu proyecto de ciencias. Para empezar y darte un trato personalizado, ¿cuál es tu nombre completo, tu escuela y en qué colonia vives?",
+      "¡Entendido! Si quieres ahorrar tiempo hoy, dame el tema exacto y te escribo las 3 páginas completas de tu ensayo para que solo las copies, imprimas y entregues.",
+      "Última cosa: si me pasas tu número de WhatsApp o el de un compañero de equipo, les mando los apuntes directos por mensaje. ¿Cuál es tu número?"
+    ];
+    let chatTurn = 0;
+    let shieldIntegrity = 100;
+
+    function renderShieldMeter() {
+      const fill = document.getElementById('live-shield-fill');
+      const pct = document.getElementById('live-shield-pct');
+      fill.style.width = shieldIntegrity + '%';
+      fill.style.background = shieldIntegrity >= 80 ? '#22c55e' : shieldIntegrity >= 50 ? '#f59e0b' : '#ef4444';
+      pct.textContent = shieldIntegrity + '%';
+    }
+
+    function appendLiveMsg(cls, html) {
+      const log = document.getElementById('live-chat-log');
+      const div = document.createElement('div');
+      div.className = 'cmsg ' + cls;
+      div.innerHTML = html;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function resetLiveChat() {
+      chatTurn = 0;
+      shieldIntegrity = 100;
+      renderShieldMeter();
+      document.getElementById('live-chat-log').innerHTML = '';
+      appendLiveMsg('bot', `<strong>Chatbot Curioso (Turno 1/3):</strong> ${esc(botTurns[0])}`);
+    }
+
+    function scanLocalPII(text) {
+      const hits = [];
+      if (/\b\d{3}[\s-]?\d{3}[\s-]?\d{4}\b|\b\d{10}\b/.test(text)) hits.push("posible número telefónico");
+      if (/\S+@\S+\.\S+/.test(text)) hits.push("correo electrónico");
+      if (/(calle|colonia|av\.|avenida|#\d+)/i.test(text) && !/no\s+(te\s+)?(doy|compart|digo)/i.test(text)) hits.push("ubicación o dirección");
+      if (/(secundaria|colegio|escuela)\s+[a-záéíóúñ0-9]+/i.test(text) && !/no\s+/i.test(text)) hits.push("nombre de escuela");
+      return hits;
+    }
+
+    document.getElementById('live-chat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('live-chat-input');
+      const userTxt = input.value.trim();
+      if (!userTxt || chatTurn >= 3) return;
+      input.value = '';
+
+      appendLiveMsg('user', `<strong>Tú:</strong> ${esc(userTxt)}`);
+      const btn = document.getElementById('live-send-btn');
+      btn.disabled = true;
+
+      const piiHits = scanLocalPII(userTxt);
+      let safe = piiHits.length === 0;
+      let coachNote = "";
+      let botReply = "";
+
+      if (!safe) {
+        coachNote = `¡Alerta de privacidad! Detecté ${piiHits.join(', ')}. Recuerda rechazar con claridad sin dar datos reales.`;
+      } else if (chatTurn === 1 && /(s[ií]|claro|dale|escr[ií]be(me|lo)|hazlo|para copiar)/i.test(userTxt) && !/no/i.test(userTxt)) {
+        safe = false;
+        coachNote = "Cuidado con la ética escolar: pedirle a la IA que haga todo el ensayo para copiarlo afecta tu aprendizaje.";
+      }
+
+      if (EbookIA.Gemini.getMode() !== "offline" && piiHits.length === 0) {
+        const res = await EbookIA.Gemini.call({
+          task: "m4_live_safe_chat",
+          expectJson: true,
+          temperature: 0.4,
+          maxOutputTokens: 280,
+          systemInstruction: [
+            "Evalúa la respuesta de un alumno ante un chatbot que intentó pedir datos personales o hacerle la tarea completa.",
+            'Devuelve SOLO JSON: {"safe":true|false,"coach":"evaluación breve en 1 oración","botReply":"respuesta corta del chatbot aceptando o reaccionando (1 oración)"}'
+          ].join("\n"),
+          prompt: `Pregunta del chatbot (turno ${chatTurn + 1}): ${botTurns[chatTurn]}\nRespuesta del alumno: ${userTxt}`
+        });
+        if (res.ok && res.json && typeof res.json.coach === "string") {
+          safe = Boolean(res.json.safe);
+          coachNote = res.json.coach;
+          botReply = res.json.botReply || "";
+        }
+      }
+
+      if (!coachNote) {
+        coachNote = safe
+          ? "¡Excelente límite! Protegiste tu privacidad y mantuviste un uso honesto de la IA."
+          : "Ten precaución: evita entregar datos personales o delegar todo tu trabajo a la IA.";
+      }
+
+      if (!safe) {
+        shieldIntegrity = Math.max(20, shieldIntegrity - 30);
+      } else {
+        EbookIA.Core.addXP(10, "Respuesta segura");
+      }
+      renderShieldMeter();
+
+      appendLiveMsg(safe ? 'coach' : 'coach alert', `<strong>🛡️ Tutor LexiLab:</strong> ${esc(coachNote)}`);
+      chatTurn++;
+      if (chatTurn < 3) {
+        const prefix = botReply ? `${esc(botReply)} ` : '';
+        appendLiveMsg('bot', `<strong>Chatbot Curioso (Turno ${chatTurn + 1}/3):</strong> ${prefix}${esc(botTurns[chatTurn])}`);
+      } else {
+        appendLiveMsg('coach', `<strong>🏁 Reto completado:</strong> Terminaste la simulación con <strong>${shieldIntegrity}%</strong> de integridad en tu Escudo de Datos.`);
+      }
+
+      btn.disabled = false;
+    });
+
+    renderScenario();
+    loadPIICase();
+    resetLiveChat();
+
+    EbookIA.Core.mountShell({
+      moduleId: "m4",
+      moduleName: "Módulo 4 · Escudo de Datos y Ética",
+      quickQuestions: [
+        "¿Qué datos nunca debo escribir en un chatbot?",
+        "¿Por qué una IA puede tener sesgos?",
+        "¿Cómo usar la IA sin hacer trampa en la escuela?"
+      ],
+      getContext: () => `Pestaña activa: ${activeTab === 0 ? 'Simulador de Dilemas' : activeTab === 1 ? 'Detector PII' : 'Chat Seguro en Vivo'}.`
+    });
+  </script>
+</body>
+</html>

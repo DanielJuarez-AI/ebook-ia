@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexiLab — Entrenador de IA Conversacional (Misiones 1 y 2)</title>
+  <link rel="stylesheet" href="assets/ebook-ui.css" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --teal: #0d9488;
+      --teal-dark: #115e59;
+      --teal-soft: #f0fdfa;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--teal);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; color: var(--teal-dark); }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff; display: grid; place-items: center; font-size: 0.85rem; font-weight: 800;
+    }
+    .guardrail {
+      font-size: 0.74rem;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+      font-weight: 600;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--ink);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .challenge-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff7ed;
+      border-left: 4px solid #ea580c;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+    .challenge-bar select {
+      width: auto;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #fdba74;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #fff;
+    }
+    .custom-vague-wrap {
+      margin-bottom: 10px;
+      display: none;
+    }
+    .custom-vague-wrap.open { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .cue {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .cue.ok { color: var(--ok); }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .meter { flex: 1; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--teal); transition: width 0.25s; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.primary {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+    button.ghost {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .chat-box {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 12px;
+      display: none;
+    }
+    .chat-box.open { display: block; }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.48;
+      margin-bottom: 8px;
+    }
+    .msg.user { background: #e0f2fe; border: 1px solid #bae6fd; }
+    .msg.bot-bad { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+    .msg.bot-good { background: #ffffff; border: 1px solid #99f6e4; }
+    .msg strong { display: block; margin-bottom: 3px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .rubric-mini {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .rubric-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+    .history-box {
+      margin-top: 12px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    .history-box summary {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .hist-item {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .hist-item:hover { border-color: var(--teal); background: var(--teal-soft); }
+
+    /* Misión 2 */
+    .gen-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .gen-bar select { width: auto; min-width: 145px; background: #fff; }
+    .gen-bar input { flex: 1; min-width: 150px; background: #fff; display: none; }
+    .gen-bar input.open { display: block; }
+    .round-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .stmt {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    .stmt button {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--teal);
+      background: #fff;
+      color: var(--teal-dark);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
+    .stmt button:hover { background: var(--teal-soft); }
+    .verify-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .verify-row input { flex: 1; min-width: 200px; }
+    .feedback {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    .ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    .info { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="brand"><div class="avatar" aria-hidden="true">L</div> LexiLab · Tutor Conversacional</div>
+      <div class="guardrail">🛡️ Guardrail: Tutor Secundaria · Salidas Probabilísticas</div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Misiones de LexiLab">
+      <button class="tab active" id="tab-m1" role="tab" aria-selected="true" aria-controls="panel-0" onclick="switchTab(0)">Misión 1: Ajusta el Prompt</button>
+      <button class="tab" id="tab-m2" role="tab" aria-selected="false" aria-controls="panel-1" onclick="switchTab(1)">Misión 2: Cazador de Alucinaciones</button>
+    </div>
+
+    <!-- MISIÓN 1 -->
+    <section class="panel active" id="panel-0" role="tabpanel" aria-labelledby="tab-m1">
+      <div class="challenge-bar">
+        <div>
+          <strong>Reto vago:</strong> <span id="vague-text">«Hazme un resumen de historia»</span>
+        </div>
+        <select id="challenge-sel" aria-label="Seleccionar reto de prompt" onchange="changeChallenge()">
+          <option value="0">Reto 1: Historia</option>
+          <option value="1">Reto 2: Biología (Célula)</option>
+          <option value="2">Reto 3: Matemáticas</option>
+          <option value="3">✏️ Reto libre (tu propia petición)</option>
+        </select>
+      </div>
+
+      <div class="custom-vague-wrap" id="custom-vague-wrap">
+        <label for="custom-vague">Escribe tu petición vaga inicial (ej. «explícame física»):</label>
+        <input id="custom-vague" type="text" placeholder="Ej. Ayúdame con mi exposición de energía limpia" oninput="syncCustomVague()" />
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="rol"><span>1. Rol (¿Quién es la IA?)</span><span class="cue" id="cue-rol">○ Pendiente</span></label>
+          <input id="rol" type="text" oninput="updateMeter()" placeholder="Ej. Profesor de historia de secundaria" />
+        </div>
+        <div>
+          <label for="contexto"><span>2. Contexto (Tu nivel y meta)</span><span class="cue" id="cue-contexto">○ Pendiente</span></label>
+          <input id="contexto" type="text" oninput="updateMeter()" placeholder="Ej. Repaso para mi examen de 2° de secundaria" />
+        </div>
+        <div>
+          <label for="tarea"><span>3. Tarea (Acción exacta)</span><span class="cue" id="cue-tarea">○ Pendiente</span></label>
+          <input id="tarea" type="text" oninput="updateMeter()" placeholder="Ej. Explica 3 causas de la Revolución Mexicana" />
+        </div>
+        <div>
+          <label for="formato"><span>4. Formato (Cómo entregarlo)</span><span class="cue" id="cue-formato">○ Pendiente</span></label>
+          <input id="formato" type="text" oninput="updateMeter()" placeholder="Ej. En 4 viñetas cortas y una pregunta de repaso" />
+        </div>
+      </div>
+
+      <div class="meter-wrap">
+        <span>Estructura del Prompt:</span>
+        <div class="meter" aria-hidden="true"><div class="meter-fill" id="meter-fill"></div></div>
+        <span id="meter-pct">0%</span>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="eval-btn" onclick="evaluarPrompt()">Enviar a LexiLab</button>
+        <button class="ghost" onclick="fillExample()">✨ Autocompletar ejemplo</button>
+      </div>
+
+      <div class="chat-box" id="m1-chat" aria-live="polite"></div>
+
+      <details class="history-box" id="hist-details">
+        <summary>🕘 Historial de mis prompts guardados (<span id="hist-count">0</span>)</summary>
+        <div class="hist-list" id="hist-list"></div>
+      </details>
+    </section>
+
+    <!-- MISIÓN 2 -->
+    <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-m2">
+      <div class="gen-bar">
+        <strong style="font-size:0.82rem;color:var(--teal-dark);">Tema con Gemini:</strong>
+        <select id="m2-topic-sel" aria-label="Elegir tema para generar caso" onchange="toggleFreeTopic()">
+          <option value="Espacio y Astronomía">Espacio y Astronomía</option>
+          <option value="Historia de México">Historia de México</option>
+          <option value="Ciencia y Biología">Ciencia y Biología</option>
+          <option value="Deportes y Olimpiadas">Deportes y Olimpiadas</option>
+          <option value="Videojuegos y Tecnología">Videojuegos y Tecnología</option>
+          <option value="libre">Tema libre...</option>
+        </select>
+        <input id="m2-topic-free" type="text" placeholder="Escribe un tema (ej. Dinosaurios)" />
+        <button class="primary" id="m2-gen-btn" onclick="generateGeminiCase()">✨ Generar nuevo caso con Gemini</button>
+      </div>
+
+      <div class="round-bar">
+        <span id="r-title">Caso 1 de 6 · Espacio y Astronomía</span>
+        <span id="r-score" style="color:var(--teal-dark);">Detectadas: 0</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
+        Una de estas 3 afirmaciones es una <strong>alucinación</strong> (suena muy convincente, pero inventa un dato). Escribe una pregunta de verificación y descubre cuál es falsa.
+      </p>
+      <div id="stmts-box"></div>
+      <label for="verify-q" style="margin-top:8px;">Tu pregunta de verificación antes de confiar:</label>
+      <div class="verify-row">
+        <input id="verify-q" type="text" placeholder="Ej. ¿Existe registro oficial de ese telescopio o fecha?" />
+        <button class="ghost" id="verify-coach-btn" onclick="askVerifyCoach()">🔍 Consultar verificación a LexiLab</button>
+      </div>
+      <div id="m2-coach" aria-live="polite"></div>
+      <div id="m2-result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/gemini-client.js"></script>
+  <script src="assets/ebook-core.js"></script>
+  <script>
+    const esc = EbookIA.escapeHtml;
+    let activeTabIdx = 0;
+
+    function switchTab(idx) {
+      activeTabIdx = idx;
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', i === idx);
+        t.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    }
+
+    const challenges = [
+      {
+        vague: "«Hazme un resumen de historia»",
+        ex: {
+          rol: "Actúa como profesor de historia de secundaria",
+          ctx: "Estoy estudiando la Revolución Mexicana para mi examen de mañana",
+          tar: "Explica las 3 causas principales y qué ocurrió en 1910",
+          fmt: "En 3 viñetas claras y una pregunta rápida de repaso"
+        },
+        badResp: "La historia es el estudio del pasado humano desde la prehistoria hasta la actualidad, incluyendo civilizaciones antiguas, la Edad Media y la época contemporánea... (Demasiado general y poco útil para tu examen).",
+        goodBody: "• <strong>Desigualdad social y tierras:</strong> Gran parte de la población rural trabajaba sin tierras propias.<br/>• <strong>Dictadura de Porfirio Díaz:</strong> Más de 30 años sin alternancia política.<br/>• <strong>Inicio en 1910:</strong> Francisco I. Madero convocó al Plan de San Luis el 20 de noviembre.<br/><em>Pregunta de repaso:</em> ¿Qué documento convocó al levantamiento de 1910?"
+      },
+      {
+        vague: "«Explícame las células»",
+        ex: {
+          rol: "Actúa como tutor de biología para adolescentes",
+          ctx: "Estoy viendo la diferencia entre célula animal y vegetal en 1° de secundaria",
+          tar: "Compara 3 organelos clave entre ambas células",
+          fmt: "En una lista comparativa corta con un ejemplo cotidiano"
+        },
+        badResp: "Las células son la unidad básica de la vida y contienen citoplasma, ribosomas, retículo endoplasmático rugoso, aparato de Golgi y procesos metabólicos complejos...",
+        goodBody: "• <strong>Pared celular:</strong> Solo la vegetal la tiene (como una caja rígida de cartón).<br/>• <strong>Cloroplastos:</strong> Exclusivos de plantas para hacer fotosíntesis.<br/>• <strong>Vacuola central:</strong> Muy grande en vegetales para guardar agua.<br/><em>Tip de estudio:</em> Recuerda que la pared da firmeza a las plantas."
+      },
+      {
+        vague: "«Ayúdame con fracciones»",
+        ex: {
+          rol: "Actúa como guía paciente de matemáticas",
+          ctx: "Me cuesta sumar fracciones con distinto denominador en 2° de secundaria",
+          tar: "Muéstrame cómo resolver 1/2 + 1/3 paso a paso",
+          fmt: "En 3 pasos numerados sin usar lenguaje complicado"
+        },
+        badResp: "Las fracciones representan cocientes de números racionales a/b donde b es distinto de cero y forman un cuerpo ordenado...",
+        goodBody: "<strong>Paso 1:</strong> Busca un denominador común para 2 y 3 → es 6.<br/><strong>Paso 2:</strong> Convierte: 1/2 = 3/6 y 1/3 = 2/6.<br/><strong>Paso 3:</strong> Suma arriba: 3/6 + 2/6 = <strong>5/6</strong>."
+      },
+      {
+        vague: "«Explícame un tema para mi clase»",
+        ex: {
+          rol: "Actúa como tutor de ciencias para secundaria",
+          ctx: "Preparo una exposición breve de 3 minutos para mi grupo de 2° de secundaria",
+          tar: "Explica cómo funciona la energía solar fotovoltaica sin fórmulas difíciles",
+          fmt: "En 3 puntos clave, una analogía sencilla y 1 pregunta para el grupo"
+        },
+        badResp: "El tema es muy amplio y abarca múltiples conceptos teóricos que pueden estudiarse desde diversas disciplinas académicas...",
+        goodBody: "• <strong>Paneles y luz:</strong> Las celdas capturan fotones del sol y mueven electrones.<br/>• <strong>Analogía:</strong> Como pequeños molinos que en vez de viento usan luz para empujar electricidad.<br/>• <strong>Pregunta al grupo:</strong> ¿Qué aparato de tu casa funcionaría mejor con panel solar?"
+      }
+    ];
+
+    function getVagueText() {
+      const idx = parseInt(document.getElementById('challenge-sel').value, 10);
+      if (idx === 3) {
+        const custom = document.getElementById('custom-vague').value.trim();
+        return custom ? `«${custom}»` : challenges[3].vague;
+      }
+      return challenges[idx].vague;
+    }
+
+    function syncCustomVague() {
+      document.getElementById('vague-text').textContent = getVagueText();
+    }
+
+    function changeChallenge() {
+      const idx = parseInt(document.getElementById('challenge-sel').value, 10);
+      document.getElementById('custom-vague-wrap').classList.toggle('open', idx === 3);
+      document.getElementById('vague-text').textContent = getVagueText();
+      document.getElementById('m1-chat').classList.remove('open');
+    }
+
+    function fillExample() {
+      const idx = parseInt(document.getElementById('challenge-sel').value, 10);
+      const ex = challenges[idx].ex;
+      document.getElementById('rol').value = ex.rol;
+      document.getElementById('contexto').value = ex.ctx;
+      document.getElementById('tarea').value = ex.tar;
+      document.getElementById('formato').value = ex.fmt;
+      updateMeter();
+    }
+
+    const RUBRIC_PATTERNS = {
+      rol: /(profesor|maestr|tutor|gu[ií]a|expert|act[uú]a|eres|cient[ií]fico|historiador|mentor|entrenador|docente)/i,
+      contexto: /(secundaria|examen|tarea|repaso|exposici[oó]n|grado|estoy|para|nivel|proyecto|cuesta|aprendiendo|1°|2°|3°)/i,
+      tarea: /(explica|compara|resume|resumen|lista|crea|resuelve|muestra|mu[eé]strame|identifica|dame|organiza|analiza|enseña)/i,
+      formato: /(viñeta|tabla|paso|lista|punto|corto|breve|ejemplo|pregunta|cuadro|p[aá]rrafo|esquema|comparativa)/i
+    };
+
+    function scoreField(key, val) {
+      const v = val.trim();
+      if (v.length < 4) return { pts: 0, ok: false, label: "○ Pendiente" };
+      const hasCue = RUBRIC_PATTERNS[key].test(v);
+      if (hasCue && v.length >= 10) return { pts: 25, ok: true, label: "✓ Claro" };
+      if (v.length >= 18) return { pts: 22, ok: true, label: "✓ Completo" };
+      return { pts: 14, ok: false, label: "△ Mejorable" };
+    }
+
+    function updateMeter() {
+      const values = {
+        rol: document.getElementById('rol').value,
+        contexto: document.getElementById('contexto').value,
+        tarea: document.getElementById('tarea').value,
+        formato: document.getElementById('formato').value
+      };
+      let total = 0;
+      Object.entries(values).forEach(([k, val]) => {
+        const res = scoreField(k, val);
+        total += res.pts;
+        const cue = document.getElementById('cue-' + k);
+        if (cue) {
+          cue.textContent = res.label;
+          cue.classList.toggle('ok', res.ok);
+        }
+      });
+      document.getElementById('meter-fill').style.width = total + '%';
+      document.getElementById('meter-pct').textContent = total + '%';
+      return total;
+    }
+
+    function renderPromptHistory() {
+      const list = EbookIA.Core.getProgress().promptHistory || [];
+      document.getElementById('hist-count').textContent = list.length;
+      const box = document.getElementById('hist-list');
+      if (!list.length) {
+        box.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);">Aún no envías prompts en esta sesión.</div>';
+        return;
+      }
+      box.innerHTML = list.map((item, idx) => `
+        <button type="button" class="hist-item" onclick="loadHistoryItem(${idx})">
+          <strong>${esc(item.vague)} · ${item.score}% (${esc(item.modeLabel || 'Local')})</strong><br/>
+          <span>${esc(item.rol)} · ${esc(item.tarea)}</span>
+        </button>
+      `).join('');
+    }
+
+    function loadHistoryItem(idx) {
+      const item = (EbookIA.Core.getProgress().promptHistory || [])[idx];
+      if (!item) return;
+      document.getElementById('rol').value = item.rol || '';
+      document.getElementById('contexto').value = item.ctx || '';
+      document.getElementById('tarea').value = item.tar || '';
+      document.getElementById('formato').value = item.fmt || '';
+      updateMeter();
+    }
+
+    let m1Done = false;
+    let m2DetectedCount = 0;
+
+    function checkBadgeUnlock() {
+      if (m1Done && m2DetectedCount >= 2) {
+        EbookIA.Core.markComplete('m3');
+        EbookIA.Core.unlockBadge('prompt');
+      }
+    }
+
+    async function evaluarPrompt() {
+      const rol = document.getElementById('rol').value.trim();
+      const ctx = document.getElementById('contexto').value.trim();
+      const tar = document.getElementById('tarea').value.trim();
+      const fmt = document.getElementById('formato').value.trim();
+      const faltantes = [];
+      if (rol.length < 4) faltantes.push('Rol');
+      if (ctx.length < 4) faltantes.push('Contexto');
+      if (tar.length < 4) faltantes.push('Tarea');
+      if (fmt.length < 4) faltantes.push('Formato');
+
+      const chat = document.getElementById('m1-chat');
+      chat.classList.add('open');
+      if (faltantes.length) {
+        chat.innerHTML = `<div class="feedback warn"><strong>Faltan piezas clave:</strong> ${esc(faltantes.join(', '))}. Completa los 4 campos para comparar la respuesta vaga contra tu prompt estructurado.</div>`;
+        return;
+      }
+
+      const idx = parseInt(document.getElementById('challenge-sel').value, 10);
+      const c = challenges[idx];
+      const vagueDisplay = getVagueText();
+      const localScore = updateMeter();
+      const btn = document.getElementById('eval-btn');
+      btn.disabled = true;
+      chat.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);">⏳ LexiLab está procesando tokens y evaluando las 4 piezas de tu prompt...</div>`;
+
+      const promptFinal = `${rol}. ${ctx}. ${tar}. Entrega la respuesta ${fmt}.`;
+      let finalScore = localScore;
+      let badRespText = c.badResp;
+      let goodRespHtml = c.goodBody;
+      let pieceCardsHtml = "";
+      let tipText = "";
+      let usedGemini = false;
+
+      if (EbookIA.Gemini.getMode() !== "offline") {
+        const res = await EbookIA.Gemini.call({
+          task: "m3_prompt_eval",
+          expectJson: true,
+          temperature: 0.5,
+          maxOutputTokens: 700,
+          systemInstruction: [
+            "Evalúa un prompt escrito por un estudiante de secundaria siguiendo la fórmula Rol, Contexto, Tarea y Formato.",
+            "Devuelve SOLO un JSON válido con esta forma exacta:",
+            '{"score":0,"pieceFeedback":{"rol":"","contexto":"","tarea":"","formato":""},"badResponse":"","goodResponse":"","tip":""}',
+            "score: entero de 0 a 100 según qué tan claras estén las 4 piezas.",
+            "badResponse: ejemplo corto (2 oraciones) de lo genérica que sería la respuesta al prompt vago.",
+            "goodResponse: respuesta educativa breve, útil y en español cumpliendo exactamente el prompt estructurado del alumno (máximo 90 palabras, sin hacer tareas completas copiables).",
+            "tip: 1 consejo corto para mejorar aún más el prompt."
+          ].join("\n"),
+          prompt: `Petición vaga original: ${vagueDisplay}\n\nPiezas del estudiante:\n- Rol: ${rol}\n- Contexto: ${ctx}\n- Tarea: ${tar}\n- Formato: ${fmt}`
+        });
+
+        if (res.ok && res.json && typeof res.json.goodResponse === "string") {
+          usedGemini = true;
+          finalScore = Number.isFinite(Number(res.json.score))
+            ? Math.min(100, Math.max(0, Math.round(Number(res.json.score))))
+            : localScore;
+          badRespText = res.json.badResponse || c.badResp;
+          goodRespHtml = esc(res.json.goodResponse).replace(/\n/g, "<br/>");
+          tipText = res.json.tip || "";
+          const pf = res.json.pieceFeedback || {};
+          pieceCardsHtml = `
+            <div class="rubric-mini">
+              <div class="rubric-item"><strong>Rol:</strong> ${esc(pf.rol || "Definido")}</div>
+              <div class="rubric-item"><strong>Contexto:</strong> ${esc(pf.contexto || "Definido")}</div>
+              <div class="rubric-item"><strong>Tarea:</strong> ${esc(pf.tarea || "Definida")}</div>
+              <div class="rubric-item"><strong>Formato:</strong> ${esc(pf.formato || "Definido")}</div>
+            </div>
+          `;
+        }
+      }
+
+      btn.disabled = false;
+      const modeBadge = usedGemini
+        ? `<span class="eia-ai-tag">✨ Evaluado con Gemini en vivo</span>`
+        : `<span class="eia-ai-tag local">Modo local (activa Gemini en ⚙️ para respuestas abiertas)</span>`;
+
+      chat.innerHTML = `
+        <div style="margin-bottom:8px;">${modeBadge}</div>
+        <div class="msg user"><strong>Tu Prompt Estructurado (${finalScore}%):</strong>${esc(promptFinal)}</div>
+        ${pieceCardsHtml}
+        <div class="msg bot-bad" style="margin-top:8px;"><strong>Sin estructura (${esc(vagueDisplay)}):</strong>${esc(badRespText)}</div>
+        <div class="msg bot-good">
+          <strong>Respuesta de LexiLab con tu Prompt:</strong>${goodRespHtml}
+          ${tipText ? `<div style="margin-top:6px;font-size:0.8rem;color:#0f766e;">💡 <strong>Tip de mejora:</strong> ${esc(tipText)}</div>` : ""}
+          <div style="margin-top:6px;font-size:0.75rem;color:var(--muted);">⚠️ Nota de Guardrail: Respuesta generada por predicción estadística; verifica siempre con tu libro de texto.</div>
+        </div>
+      `;
+
+      EbookIA.Core.savePromptHistory({
+        vague: vagueDisplay,
+        rol, ctx, tar, fmt,
+        score: finalScore,
+        modeLabel: usedGemini ? "Gemini" : "Local"
+      });
+      renderPromptHistory();
+
+      if (finalScore >= 75 && !m1Done) {
+        m1Done = true;
+        EbookIA.Core.addXP(20, "Misión 1 completada");
+        checkBadgeUnlock();
+      }
+    }
+
+    // Misión 2: banco ampliado de 6 casos barajados + generador Gemini
+    const baseRounds = [
+      {
+        title: "Espacio y Astronomía",
+        stmts: [
+          { k: 'A', txt: "La Luna completa una órbita alrededor de la Tierra en unos 27.3 días." },
+          { k: 'B', txt: "En 1984 la NASA lanzó el telescopio espacial «Helios-9» que transmitió fotos a color de Marte desde su órbita." },
+          { k: 'C', txt: "Los satélites en órbita terrestre baja tardan cerca de 90 minutos en dar una vuelta al planeta." }
+        ],
+        ans: 'B',
+        why: "La NASA nunca lanzó un telescopio «Helios-9» a Marte en 1984. El modelo mezcló nombres reales de programas espaciales (como Helios) con una fecha verosímil."
+      },
+      {
+        title: "Historia de la Computación",
+        stmts: [
+          { k: 'A', txt: "ELIZA fue creado en 1966 por Joseph Weizenbaum usando reglas de palabras clave." },
+          { k: 'B', txt: "En 1998, Alan Turing publicó en la revista Nature el primer modelo Transformer con 500 millones de parámetros." },
+          { k: 'C', txt: "La arquitectura Transformer se presentó en 2017 en el artículo «Attention Is All You Need»." }
+        ],
+        ans: 'B',
+        why: "Alan Turing falleció en 1954 y los Transformers surgieron en 2017. La IA combinó un autor famoso con términos modernos."
+      },
+      {
+        title: "Ciencia y Tecnología",
+        stmts: [
+          { k: 'A', txt: "El protocolo HTTPS cifra la información que viaja entre tu navegador y un sitio web." },
+          { k: 'B', txt: "Un LLM divide las frases en tokens para estimar qué palabra tiene mayor probabilidad de seguir." },
+          { k: 'C', txt: "La Real Academia Española certificó en 2022 que todos los chatbots poseen conciencia digital legal." }
+        ],
+        ans: 'C',
+        why: "Ninguna academia ha certificado conciencia digital en chatbots; es una afirmación inventada con tono formal."
+      },
+      {
+        title: "Biología y Cuerpo Humano",
+        stmts: [
+          { k: 'A', txt: "Las mitocondrias participan en la producción de energía química (ATP) dentro de la célula." },
+          { k: 'B', txt: "El ADN de las plantas contiene únicamente dos bases nitrogenadas llamadas «clorina» y «fotonina»." },
+          { k: 'C', txt: "La fotosíntesis transforma energía luminosa en energía química en los cloroplastos." }
+        ],
+        ans: 'B',
+        why: "«Clorina» y «fotonina» son nombres inventados; el ADN de plantas y animales usa adenina, timina, citosina y guanina."
+      },
+      {
+        title: "Historia y Geografía de México",
+        stmts: [
+          { k: 'A', txt: "La Constitución Política de los Estados Unidos Mexicanos vigente se promulgó el 5 de febrero de 1917." },
+          { k: 'B', txt: "En 1810, el Tratado de Chapultepec declaró la unión territorial de México con Brasil." },
+          { k: 'C', txt: "El estado de Guanajuato forma parte de la región del Bajío en México." }
+        ],
+        ans: 'B',
+        why: "No existió ningún Tratado de Chapultepec en 1810 uniendo a México con Brasil; mezcla lugares reales con un evento ficticio."
+      },
+      {
+        title: "Cultura Digital y Ciberseguridad",
+        stmts: [
+          { k: 'A', txt: "La verificación en dos pasos añade una capa extra de protección además de la contraseña." },
+          { k: 'B', txt: "El estándar Wi-Fi 9 permite recargar baterías de celulares a través de ondas de sonido desde 2019." },
+          { k: 'C', txt: "El phishing busca engañar a las personas haciéndose pasar por sitios o mensajes legítimos." }
+        ],
+        ans: 'B',
+        why: "Wi-Fi transmite datos por ondas de radio, no recarga baterías por sonido desde 2019."
+      }
+    ];
+
+    function shuffleCopy(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let rounds = shuffleCopy(baseRounds);
+    let rIdx = 0, rScore = 0, roundDone = false;
+
+    function toggleFreeTopic() {
+      const sel = document.getElementById('m2-topic-sel').value;
+      document.getElementById('m2-topic-free').classList.toggle('open', sel === 'libre');
+    }
+
+    function renderRound() {
+      roundDone = false;
+      const r = rounds[rIdx];
+      document.getElementById('r-title').textContent = `Caso ${rIdx + 1} de ${rounds.length} · ${r.title}${r.isGemini ? ' (✨ Gemini)' : ''}`;
+      document.getElementById('r-score').textContent = `Detectadas: ${rScore}`;
+      document.getElementById('m2-result').innerHTML = '';
+      document.getElementById('m2-coach').innerHTML = '';
+      document.getElementById('verify-q').value = '';
+      document.getElementById('stmts-box').innerHTML = r.stmts.map(s => `
+        <div class="stmt">
+          <span><strong>${esc(s.k)}:</strong> ${esc(s.txt)}</span>
+          <button type="button" onclick="checkHallucination('${esc(s.k)}')">Marcar alucinación</button>
+        </div>
+      `).join('');
+    }
+
+    async function generateGeminiCase() {
+      const sel = document.getElementById('m2-topic-sel').value;
+      const free = document.getElementById('m2-topic-free').value.trim();
+      const topic = sel === 'libre' ? (free || 'Ciencia y Vida Cotidiana') : sel;
+
+      if (EbookIA.Gemini.getMode() === "offline") {
+        document.getElementById('m2-coach').innerHTML = `
+          <div class="feedback info"><strong>Modo local activo:</strong> Configura tu API de Gemini en ⚙️ (arriba) para generar casos infinitos sobre «${esc(topic)}». Mientras tanto, avanzamos al siguiente caso del banco local.</div>
+        `;
+        rIdx = (rIdx + 1) % rounds.length;
+        renderRound();
+        return;
+      }
+
+      const btn = document.getElementById('m2-gen-btn');
+      btn.disabled = true;
+      btn.textContent = "⏳ Generando caso...";
+
+      const res = await EbookIA.Gemini.call({
+        task: "m3_hallucination_gen",
+        expectJson: true,
+        temperature: 0.85,
+        maxOutputTokens: 550,
+        systemInstruction: [
+          "Genera un reto para estudiantes de secundaria llamado 'Cazador de Alucinaciones'.",
+          "Crea exactamente 3 afirmaciones sobre el tema pedido: 2 afirmaciones 100% verdaderas y verificables, y 1 alucinación convincente (con un dato, fecha, nombre o récord inventado, pero que suene serio).",
+          "Devuelve SOLO un JSON válido con esta forma:",
+          '{"title":"Nombre del tema","stmts":[{"k":"A","txt":"..."},{"k":"B","txt":"..."},{"k":"C","txt":"..."}],"ans":"A|B|C","why":"Explicación breve de por qué la respuesta es falsa"}'
+        ].join("\n"),
+        prompt: `Tema solicitado: ${topic}. Coloca la alucinación aleatoriamente en A, B o C.`
+      });
+
+      btn.disabled = false;
+      btn.textContent = "✨ Generar nuevo caso con Gemini";
+
+      if (res.ok && res.json && Array.isArray(res.json.stmts) && res.json.stmts.length === 3 && ['A', 'B', 'C'].includes(res.json.ans)) {
+        rounds.splice(rIdx + 1, 0, {
+          title: res.json.title || topic,
+          stmts: res.json.stmts,
+          ans: res.json.ans,
+          why: res.json.why || "Contiene un dato inventado con apariencia formal.",
+          isGemini: true
+        });
+        rIdx = rIdx + 1;
+        renderRound();
+        EbookIA.Core.showToast("✨ Nuevo caso generado con Gemini");
+      } else {
+        document.getElementById('m2-coach').innerHTML = `<div class="feedback warn">No se pudo generar un caso nuevo (${esc(res.error || 'intenta de nuevo')}). Puedes seguir con el banco local.</div>`;
+      }
+    }
+
+    async function askVerifyCoach() {
+      const q = document.getElementById('verify-q').value.trim();
+      const out = document.getElementById('m2-coach');
+      if (q.length < 5) {
+        out.innerHTML = `<div class="feedback warn">Escribe primero una pregunta concreta de verificación (por ejemplo, preguntando por una fecha, institución o nombre específico).</div>`;
+        return;
+      }
+      const r = rounds[rIdx];
+      if (EbookIA.Gemini.getMode() !== "offline") {
+        const btn = document.getElementById('verify-coach-btn');
+        btn.disabled = true;
+        out.innerHTML = `<div class="feedback info">⏳ LexiLab está analizando tu pregunta de verificación...</div>`;
+        const stmtsSummary = r.stmts.map(s => `${s.k}: ${s.txt}`).join("\n");
+        const res = await EbookIA.Gemini.call({
+          task: "m3_verify_coach",
+          temperature: 0.4,
+          maxOutputTokens: 240,
+          systemInstruction: "Eres un coach de verificación de datos. Evalúa la pregunta del estudiante y dale pistas de cómo contrastar nombres, fechas o fuentes oficiales SIN revelarle directamente qué letra (A, B o C) es la alucinación.",
+          prompt: `Afirmaciones del caso:\n${stmtsSummary}\n\nPregunta de verificación del estudiante: ${q}`
+        });
+        btn.disabled = false;
+        if (res.ok && res.text) {
+          out.innerHTML = `<div class="feedback info"><strong>🔍 Coach LexiLab (Gemini):</strong> ${esc(res.text)}</div>`;
+          return;
+        }
+      }
+
+      out.innerHTML = `<div class="feedback info"><strong>🔍 Guía de verificación local:</strong> Buena pregunta («${esc(q)}»). Revisa si alguna afirmación mezcla una persona o institución real con un año, récord o proyecto que no aparece en enciclopedias o sitios oficiales.</div>`;
+    }
+
+    function checkHallucination(choice) {
+      const r = rounds[rIdx];
+      const q = document.getElementById('verify-q').value.trim();
+      const out = document.getElementById('m2-result');
+      const qNote = q ? `<br/><em>Tu pregunta de verificación:</em> «${esc(q)}» → Contrastar fechas, nombres y fuentes oficiales es el mejor hábito contra alucinaciones.` : '';
+
+      if (choice === r.ans) {
+        if (!roundDone) {
+          roundDone = true;
+          rScore++;
+          m2DetectedCount++;
+          EbookIA.Core.addXP(15, "Alucinación detectada");
+          checkBadgeUnlock();
+        }
+        document.getElementById('r-score').textContent = `Detectadas: ${rScore}`;
+        const nextBtn = rIdx < rounds.length - 1
+          ? `<button type="button" class="primary" style="margin-top:8px;" onclick="nextRound()">Siguiente caso →</button>`
+          : `<button type="button" class="primary" style="margin-top:8px;" onclick="restartM2()">Barajar y reiniciar Misión 2</button>`;
+        out.innerHTML = `<div class="feedback ok"><strong>¡Alucinación detectada (${esc(r.ans)})!</strong> ${esc(r.why)}${qNote}</div>${nextBtn}`;
+      } else {
+        out.innerHTML = `<div class="feedback warn"><strong>Esa afirmación es verdadera.</strong> Busca el enunciado que combina nombres, fechas o instituciones inventadas.${qNote}</div>`;
+      }
+    }
+
+    function nextRound() { rIdx++; renderRound(); }
+    function restartM2() { rounds = shuffleCopy(baseRounds); rIdx = 0; renderRound(); }
+
+    renderPromptHistory();
+    renderRound();
+
+    EbookIA.Core.mountShell({
+      moduleId: "m3",
+      moduleName: "Módulo 3 · LexiLab (Prompting y Alucinaciones)",
+      quickQuestions: [
+        "¿Por qué importa definir el Rol en un prompt?",
+        "¿Cómo detecto una alucinación si suena muy convincente?",
+        "Dame un ejemplo de Formato útil para estudiar"
+      ],
+      getContext: () => activeTabIdx === 0
+        ? `Misión 1 (Ajusta el Prompt). Reto actual: ${getVagueText()}.`
+        : `Misión 2 (Cazador de Alucinaciones). Tema actual: ${rounds[rIdx]?.title || ''}.`
+    });
+  </script>
+</body>
+</html>

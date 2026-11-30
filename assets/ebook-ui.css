@@ -1,0 +1,532 @@
+/* Estilos compartidos del shell interactivo, accesibilidad, modal Gemini, drawer LexiLab y toasts */
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Barra superior del shell */
+.eia-bar {
+  max-width: 820px;
+  margin: 0 auto 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.eia-bar.eia-dark {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #f8fafc;
+  max-width: 960px;
+  margin-bottom: 10px;
+}
+
+.eia-bar-left,
+.eia-bar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eia-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.eia-dark .eia-chip {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+.eia-chip.eia-xp {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.eia-dark .eia-chip.eia-xp {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.eia-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  background: #fffbeb;
+  color: #92400e;
+  font-family: inherit;
+}
+
+.eia-status-btn.live {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.eia-dark .eia-status-btn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.eia-dark .eia-status-btn.live {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.eia-lexi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.eia-lexi-btn:hover {
+  filter: brightness(1.06);
+}
+
+.eia-ai-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.eia-ai-tag.local {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
+/* Modal de configuración Gemini */
+.eia-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9990;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.eia-modal-backdrop.open {
+  display: flex;
+}
+
+.eia-modal {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 16px;
+  max-width: 480px;
+  width: 100%;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.35);
+  border: 1px solid #cbd5e1;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.eia-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.eia-modal-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.eia-close-x {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.eia-mode-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.eia-mode-tab {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eia-mode-tab.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.eia-field {
+  margin-bottom: 10px;
+}
+
+.eia-field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: #0f172a;
+}
+
+.eia-field input,
+.eia-field select {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.eia-hint {
+  font-size: 0.76rem;
+  color: #475569;
+  line-height: 1.45;
+  margin: 4px 0 10px;
+}
+
+.eia-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.eia-btn {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.eia-btn.primary {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.eia-btn.teal {
+  background: #0d9488;
+  color: #ffffff;
+  border-color: #0d9488;
+}
+
+.eia-test-out {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  display: none;
+}
+
+.eia-test-out.open {
+  display: block;
+}
+
+.eia-test-out.ok {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.eia-test-out.err {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Drawer contextual de LexiLab */
+.eia-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.45);
+  display: none;
+  justify-content: flex-end;
+  z-index: 9980;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.eia-drawer-backdrop.open {
+  display: flex;
+}
+
+.eia-drawer {
+  width: 100%;
+  max-width: 400px;
+  height: 100%;
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 30px rgba(2, 6, 23, 0.25);
+}
+
+.eia-drawer-head {
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #0f172a, #115e59);
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.eia-drawer-guard {
+  padding: 7px 12px;
+  background: #f0fdfa;
+  color: #115e59;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-bottom: 1px solid #ccfbf1;
+}
+
+.eia-drawer-quick {
+  padding: 10px 12px 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.eia-q-chip {
+  font-size: 0.75rem;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid #99f6e4;
+  background: #ffffff;
+  color: #0f766e;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.eia-q-chip:hover {
+  background: #f0fdfa;
+}
+
+.eia-drawer-msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #ffffff;
+}
+
+.eia-dmsg {
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  max-width: 92%;
+  word-wrap: break-word;
+}
+
+.eia-dmsg.user {
+  align-self: flex-end;
+  background: #e0f2fe;
+  color: #0c4a6e;
+  border: 1px solid #bae6fd;
+}
+
+.eia-dmsg.bot {
+  align-self: flex-start;
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.eia-dmsg.bot small {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+.eia-drawer-form {
+  padding: 10px 12px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  gap: 8px;
+  background: #f8fafc;
+}
+
+.eia-drawer-form input {
+  flex: 1;
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-family: inherit;
+}
+
+.eia-drawer-form button {
+  background: #0d9488;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Toast de XP / Insignias */
+.eia-toast-wrap {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9995;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.eia-toast {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #38bdf8;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.3);
+  animation: eiaPop 0.25s ease;
+}
+
+@keyframes eiaPop {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Móvil y accesibilidad táctil */
+@media (max-width: 520px) {
+  .eia-bar {
+    padding: 8px 10px;
+  }
+  .eia-status-btn,
+  .eia-lexi-btn,
+  .eia-btn,
+  button.primary,
+  button.ghost,
+  .tab,
+  .choice-btn,
+  .btns button {
+    min-height: 44px;
+  }
+  .eia-drawer {
+    max-width: 100%;
+    height: 86vh;
+    align-self: flex-end;
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+/* Impresión limpia (constancia Módulo 5) */
+@media print {
+  .eia-bar,
+  .eia-modal-backdrop,
+  .eia-drawer-backdrop,
+  .eia-toast-wrap,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+  .app {
+    border: none !important;
+    box-shadow: none !important;
+    max-width: 100% !important;
+  }
+}
