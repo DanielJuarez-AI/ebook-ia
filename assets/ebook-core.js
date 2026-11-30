@@ -238,9 +238,9 @@
           <div class="eia-field">
             <label for="eia-model-select">Modelo de Gemini</label>
             <select id="eia-model-select">
-              <option value="gemini-3.8-flash">gemini-3.8-flash (Recomendado)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recomendado · Menor consumo)</option>
               <option value="gemini-3.6-flash">gemini-3.6-flash (Respaldo rápido)</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Alta disponibilidad)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Avanzado)</option>
             </select>
           </div>
 
@@ -300,7 +300,7 @@
       const cfg = root.Gemini.getConfig();
       proxyInput.value = cfg.proxyUrl || "";
       keyInput.value = cfg.apiKey || "";
-      modelSelect.value = cfg.model || "gemini-3.8-flash";
+      modelSelect.value = cfg.model || "gemini-3.5-flash-lite";
       if (!cfg.proxyUrl && cfg.apiKey) setModalTab("apikey");
       else setModalTab("proxy");
     }

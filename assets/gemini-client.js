@@ -80,8 +80,8 @@
           : "";
 
     const apiKey = (safeGet(KEY_API) || "").trim();
-    const model = safeGet(KEY_MODEL) || baseCfg.defaultModel || "gemini-3.8-flash";
-    const fallbackModel = baseCfg.fallbackModel || "gemini-3.8-flash";
+    const model = safeGet(KEY_MODEL) || baseCfg.defaultModel || "gemini-3.5-flash-lite";
+    const fallbackModel = baseCfg.fallbackModel || "gemini-3.6-flash";
     return { proxyUrl, apiKey, model, fallbackModel };
   }
 

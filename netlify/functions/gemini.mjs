@@ -1,8 +1,8 @@
 // Netlify Functions v2 (ESM, zero dependencies) — Proxy seguro para Gemini API + Guardrails LexiLab
 const ALLOWED_MODELS = new Set(["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"]);
-const FALLBACK_CHAIN = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+const FALLBACK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"];
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQUESTS = 30;
+const RATE_MAX_REQUESTS = 120;
 const rateBuckets = new Map();
 
 const BASE_GUARDRAIL = [
@@ -128,7 +128,7 @@ export default async (request, context) => {
   const contextText = typeof body.context === "string" ? body.context.trim().slice(0, 600) : "";
   const requestedModel = typeof body.model === "string" && ALLOWED_MODELS.has(body.model)
     ? body.model
-    : "gemini-3.8-flash";
+    : "gemini-3.5-flash-lite";
 
   const tempNum = Number(body.temperature);
   const temperature = Number.isFinite(tempNum) ? Math.min(1.5, Math.max(0.1, tempNum)) : 0.7;
