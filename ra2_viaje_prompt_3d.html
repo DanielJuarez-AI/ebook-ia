@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RA 2 · El Viaje de un Prompt en 3D (WebAR)</title>
+  <link rel="stylesheet" href="assets/ebook-ui.css" />
   <style>
     :root {
       --bg: #0f172a;
@@ -16,6 +17,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 10px 0 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
@@ -23,9 +25,10 @@
     .stage {
       position: relative;
       width: 100%;
-      height: 450px;
+      height: 430px;
       background: radial-gradient(circle at 50% 40%, #1e1b4b 0%, #090d16 100%);
       overflow: hidden;
+      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
     }
     video#ar-cam {
@@ -75,8 +78,32 @@
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .hud-btn.active { background: var(--orange); color: #0f172a; border-color: var(--orange); }
+    .hud-notice {
+      position: absolute;
+      top: 56px;
+      left: 12px;
+      right: 12px;
+      max-width: 540px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid #f97316;
+      color: #fdba74;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 5;
+    }
+    .hud-notice.open { display: flex; }
     .hud-bottom {
       position: absolute;
       bottom: 12px;
@@ -100,19 +127,26 @@
       cursor: pointer;
     }
     .step-btn.active { background: var(--orange); color: #0f172a; border-color: var(--orange); }
-    .info-panel {
+    .launcher-bar {
       max-width: 820px;
-      margin: 0 auto;
-      padding: 14px 16px;
+      margin: 12px auto 0;
+      padding: 0 16px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
-    .info-text { flex: 1; min-width: 240px; }
-    .info-text h3 { margin: 0 0 4px; font-size: 1rem; color: #fdba74; }
-    .info-text p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: #cbd5e1; }
+    .launcher-bar input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
     .launch-btn {
       background: var(--cyan);
       color: #0f172a;
@@ -123,6 +157,59 @@
       font-size: 0.84rem;
       cursor: pointer;
     }
+    .audio-btn {
+      background: var(--orange);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .fallback-2d {
+      display: none;
+      max-width: 820px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    .fallback-2d.open { display: grid; }
+    .card-2d {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+    }
+    .card-2d.active { border-color: var(--orange); }
+    .card-2d h4 { margin: 0 0 5px; font-size: 0.88rem; color: #fdba74; }
+    .card-2d p { margin: 0; font-size: 0.78rem; color: #cbd5e1; line-height: 1.4; }
+    .info-panel {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .info-text { flex: 1; min-width: 240px; }
+    .info-text h3 { margin: 0 0 4px; font-size: 1rem; color: #fdba74; }
+    .info-text p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: #cbd5e1; }
+    .live-out {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .live-out.open { display: block; }
     .qr-modal {
       position: fixed;
       inset: 0;
@@ -146,33 +233,51 @@
   </style>
 </head>
 <body>
-  <div class="stage">
-    <video id="ar-cam" autoplay playsinline muted></video>
-    <canvas id="scene"></canvas>
+  <main>
+    <div class="stage">
+      <video id="ar-cam" autoplay playsinline muted></video>
+      <canvas id="scene" aria-label="Escena 3D del viaje de un prompt por 4 capas"></canvas>
 
-    <div class="hud-top">
-      <span class="pill">CONEXIÓN 4 · RA 2: El Viaje de un Prompt en 3D</span>
-      <div style="display:flex;gap:6px;">
-        <button class="hud-btn" id="cam-btn" onclick="toggleAR()">📷 Activar Cámara RA</button>
-        <button class="hud-btn" onclick="openQR()">📱 Marcador QR</button>
+      <div class="hud-top">
+        <span class="pill">CONEXIÓN 4 · RA 2: El Viaje de un Prompt (1/4)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="hud-btn" id="cam-btn" onclick="toggleAR()">📷 Cámara RA</button>
+          <button type="button" class="hud-btn" onclick="openQR()">📱 Marcador QR</button>
+          <button type="button" class="hud-btn" id="view2d-btn" onclick="toggle2D()">📋 Vista 2D</button>
+          <a class="hud-btn" href="ra2_viaje_prompt_3d.html" target="_blank" rel="noopener">↗ Pantalla completa</a>
+        </div>
+      </div>
+
+      <div class="hud-notice" id="cam-notice" role="status">
+        <span>Para activar la cámara RA dentro de Book Creator, abre la vista en pantalla completa o permite el acceso a la cámara.</span>
+        <button type="button" class="hud-btn" onclick="document.getElementById('cam-notice').classList.remove('open')">Cerrar</button>
+      </div>
+
+      <div class="hud-bottom">
+        <button type="button" class="step-btn active" onclick="setStage(0)">1. Tu Prompt</button>
+        <button type="button" class="step-btn" onclick="setStage(1)">2. Tokenizador</button>
+        <button type="button" class="step-btn" onclick="setStage(2)">3. Red Transformer</button>
+        <button type="button" class="step-btn" onclick="setStage(3)">4. Respuesta Probable</button>
       </div>
     </div>
 
-    <div class="hud-bottom">
-      <button class="step-btn active" onclick="setStage(0)">1. Tu Prompt</button>
-      <button class="step-btn" onclick="setStage(1)">2. Tokenizador</button>
-      <button class="step-btn" onclick="setStage(2)">3. Red Transformer</button>
-      <button class="step-btn" onclick="setStage(3)">4. Respuesta Probable</button>
+    <div class="launcher-bar">
+      <label for="ra-prompt" class="sr-only">Escribe tu prompt para enviarlo en 3D</label>
+      <input id="ra-prompt" type="text" value="Explica qué es un agujero negro" maxlength="140" />
+      <button type="button" class="launch-btn" onclick="sendPulse()">🚀 Lanzar mi Prompt</button>
+      <button type="button" class="audio-btn" onclick="speakStage()">🔊 Audio Guía</button>
     </div>
-  </div>
 
-  <div class="info-panel">
-    <div class="info-text">
-      <h3 id="st-title">1. Entrada: Tu Prompt</h3>
-      <p id="st-desc">Escribes tu instrucción (Rol + Contexto + Tarea + Formato). Observa el paquete de datos viajando hacia el tokenizador.</p>
+    <div class="fallback-2d" id="fallback-2d" aria-label="Vista 2D accesible de las 4 capas"></div>
+
+    <div class="info-panel">
+      <div class="info-text" aria-live="polite">
+        <h3 id="st-title">1. Entrada: Tu Prompt</h3>
+        <p id="st-desc">Escribes tu instrucción (Rol + Contexto + Tarea + Formato). Observa tus tokens viajando hacia el tokenizador o toca cualquier bloque 3D.</p>
+        <div class="live-out" id="st-live-out"></div>
+      </div>
     </div>
-    <button class="launch-btn" onclick="sendPulse()">🚀 Enviar nuevo Prompt</button>
-  </div>
+  </main>
 
   <div class="qr-modal" id="qr-modal" onclick="if(event.target===this)closeQR()">
     <div class="qr-card">
@@ -180,23 +285,52 @@
       <div style="font-size:0.78rem;color:#475569;margin-top:4px;">Escanea para ver el viaje de un prompt en 3D desde tu celular.</div>
       <img id="qr-img" alt="QR RA 2" />
       <div style="font-size:0.72rem;color:#64748b;word-break:break-all;" id="qr-url"></div>
-      <button style="margin-top:8px;background:#0f172a;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="closeQR()">Cerrar</button>
+      <button type="button" style="margin-top:8px;background:#0f172a;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;" onclick="closeQR()">Cerrar</button>
     </div>
   </div>
 
+  <script src="assets/config.js"></script>
+  <script src="assets/gemini-client.js"></script>
+  <script src="assets/voice-narrator.js"></script>
+  <script src="assets/ebook-core.js"></script>
   <script>
+    const esc = EbookIA.escapeHtml;
     const stages = [
-      { title: "1. Entrada: Tu Prompt", desc: "Escribes tu instrucción clara (Rol, Contexto, Tarea y Formato). El texto entra como una señal al sistema.", x: -2.55, color: "#38bdf8" },
-      { title: "2. Tokenizador", desc: "La frase se fragmenta en piezas (tokens) y cada pieza se convierte en un vector numérico.", x: -0.85, color: "#a78bfa" },
-      { title: "3. Capas de Atención (Transformer)", desc: "La red neuronal calcula qué tokens se relacionan entre sí dentro de la ventana de contexto.", x: 0.85, color: "#f97316" },
-      { title: "4. Predicción y Guardrails", desc: "El modelo elige el siguiente token más probable y aplica filtros de seguridad antes de mostrarte la respuesta.", x: 2.55, color: "#22c55e" }
+      {
+        title: "1. Entrada: Tu Prompt",
+        desc: "Escribes tu instrucción clara (Rol, Contexto, Tarea y Formato). El texto entra como una señal al sistema.",
+        audio: "Etapa 1: Entrada del prompt. Tu instrucción entra al sistema lista para dividirse en piezas.",
+        x: -2.55, color: "#38bdf8"
+      },
+      {
+        title: "2. Tokenizador",
+        desc: "La frase se fragmenta en piezas (tokens) y cada pieza se convierte en un identificador numérico.",
+        audio: "Etapa 2: Tokenizador. Cada palabra o sílaba se convierte en un token numérico.",
+        x: -0.85, color: "#a78bfa"
+      },
+      {
+        title: "3. Capas de Atención (Transformer)",
+        desc: "La red neuronal calcula qué tokens se relacionan entre sí dentro de la ventana de contexto mediante arcos de atención.",
+        audio: "Etapa 3: Red Transformer. Los arcos de atención conectan las palabras clave dentro de la ventana de contexto.",
+        x: 0.85, color: "#f97316"
+      },
+      {
+        title: "4. Predicción y Guardrails",
+        desc: "El modelo elige el siguiente token más probable y aplica filtros de seguridad antes de mostrarte la respuesta.",
+        audio: "Etapa 4: Predicción probable y guardrails. El modelo genera la respuesta palabra por palabra aplicando filtros educativos.",
+        x: 2.55, color: "#22c55e"
+      }
     ];
 
     let activeStage = 0;
+    const visitedStages = new Set([0]);
+    let ra2Completed = false;
     let rotY = 0.15, rotX = 0.2, targetRotY = 0.15;
-    let dragging = false, lastX = 0, lastY = 0;
-    let pulse = 0; // 0..3 progress along pipeline
+    let dragging = false, movedDist = 0, lastX = 0, lastY = 0;
+    let pulse = 0;
     let t = 0;
+    let activeTokens = ["Explica", "qué", "es", "agujero", "negro"];
+    const stageHits = [];
 
     const canvas = document.getElementById('scene');
     const ctx = canvas.getContext('2d');
@@ -210,14 +344,36 @@
     window.addEventListener('resize', resize);
     resize();
 
-    canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
-    window.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      targetRotY += (e.clientX - lastX) * 0.008;
-      rotX = Math.max(-0.7, Math.min(0.7, rotX + (e.clientY - lastY) * 0.006));
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true;
+      movedDist = 0;
       lastX = e.clientX; lastY = e.clientY;
     });
-    window.addEventListener('pointerup', () => dragging = false);
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      movedDist += Math.hypot(dx, dy);
+      targetRotY += dx * 0.008;
+      rotX = Math.max(-0.7, Math.min(0.7, rotX + dy * 0.006));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', e => {
+      if (!dragging) return;
+      dragging = false;
+      if (movedDist < 7) {
+        const r = canvas.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        for (let i = 0; i < stageHits.length; i++) {
+          const hit = stageHits[i];
+          if (hit && Math.hypot(px - hit.sx, py - hit.sy) <= hit.r) {
+            setStage(i);
+            break;
+          }
+        }
+      }
+    });
 
     function project(x, y, z, w, h) {
       const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
@@ -230,7 +386,7 @@
       return { sx: w / 2 + x1 * scale, sy: h / 2 + y1 * scale, scale };
     }
 
-    function drawBox(cx, cy, cz, rx, ry, rz, color) {
+    function drawBox(cx, cy, cz, rx, ry, rz, color, isAct) {
       const w = canvas.width / devicePixelRatio;
       const h = canvas.height / devicePixelRatio;
       const pts = [];
@@ -242,9 +398,17 @@
           w, h
         ));
       }
+      ctx.fillStyle = color + (isAct ? '26' : '12');
+      [[0,1,3,2],[4,5,7,6]].forEach(f => {
+        ctx.beginPath();
+        ctx.moveTo(pts[f[0]].sx, pts[f[0]].sy);
+        f.slice(1).forEach(v => ctx.lineTo(pts[v].sx, pts[v].sy));
+        ctx.closePath();
+        ctx.fill();
+      });
       const edges = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = isAct ? 2.5 : 1.8;
       edges.forEach(([a,b]) => {
         ctx.beginPath(); ctx.moveTo(pts[a].sx, pts[a].sy); ctx.lineTo(pts[b].sx, pts[b].sy); ctx.stroke();
       });
@@ -260,23 +424,47 @@
       const h = canvas.height / devicePixelRatio;
       ctx.clearRect(0, 0, w, h);
 
-      // Connection line
       const start = project(stages[0].x, 0, 0, w, h);
       const end = project(stages[3].x, 0, 0, w, h);
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(start.sx, start.sy); ctx.lineTo(end.sx, end.sy); ctx.stroke();
 
-      // Traveling token packets
-      for (let k = 0; k < 3; k++) {
-        const prog = (pulse + k * 1.0) % 3;
+      // Attention arcs inside Stage 3 (Transformer)
+      const attPts = [];
+      for (let a = 0; a < 3; a++) {
+        attPts.push(project(stages[2].x + (a - 1) * 0.25, -0.5 + Math.sin(t * 2 + a) * 0.15, (a - 1) * 0.2, w, h));
+      }
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < attPts.length; i++) {
+        for (let j = i + 1; j < attPts.length; j++) {
+          ctx.beginPath();
+          ctx.moveTo(attPts[i].sx, attPts[i].sy);
+          ctx.quadraticCurveTo((attPts[i].sx + attPts[j].sx) / 2, attPts[i].sy - 32, attPts[j].sx, attPts[j].sy);
+          ctx.stroke();
+        }
+      }
+
+      // Traveling actual token packets
+      const count = Math.min(4, Math.max(2, activeTokens.length));
+      for (let k = 0; k < count; k++) {
+        const prog = (pulse + k * (3 / count)) % 3;
         const px = -2.55 + (prog / 3) * 5.1;
-        const py = Math.sin(t * 2 + k) * 0.12;
+        const py = Math.sin(t * 2 + k) * 0.16;
         const pp = project(px, py, 0, w, h);
         ctx.fillStyle = '#fde047';
         ctx.beginPath();
         ctx.arc(pp.sx, pp.sy, 6, 0, Math.PI * 2);
         ctx.fill();
+
+        const tokLabel = activeTokens[k % activeTokens.length];
+        if (tokLabel) {
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`"${tokLabel.slice(0, 10)}"`, pp.sx, pp.sy - 11);
+        }
       }
 
       // 4 3D stage blocks
@@ -284,8 +472,9 @@
         const isAct = idx === activeStage;
         const bob = Math.sin(t + idx) * 0.06;
         const sz = isAct ? 0.48 : 0.34;
-        drawBox(s.x, bob, 0, sz, sz * 1.15, sz, s.color);
+        drawBox(s.x, bob, 0, sz, sz * 1.15, sz, s.color, isAct);
         const p = project(s.x, bob, 0, w, h);
+        stageHits[idx] = { sx: p.sx, sy: p.sy, r: isAct ? 55 : 40 };
         ctx.fillStyle = isAct ? '#ffffff' : '#cbd5e1';
         ctx.font = `700 ${isAct ? 12 : 10}px system-ui`;
         ctx.textAlign = 'center';
@@ -296,52 +485,122 @@
     }
     requestAnimationFrame(render);
 
+    function render2D() {
+      document.getElementById('fallback-2d').innerHTML = stages.map((s, idx) => `
+        <div class="card-2d ${idx === activeStage ? 'active' : ''}">
+          <h4>${esc(s.title)}</h4>
+          <p>${esc(s.desc)}</p>
+        </div>
+      `).join('');
+    }
+
+    function toggle2D() {
+      const box = document.getElementById('fallback-2d');
+      const btn = document.getElementById('view2d-btn');
+      const open = box.classList.toggle('open');
+      btn.classList.toggle('active', open);
+      render2D();
+    }
+
     function setStage(idx) {
       activeStage = idx;
+      visitedStages.add(idx);
+      document.querySelector('.hud-top .pill').textContent = `CONEXIÓN 4 · RA 2: El Viaje de un Prompt (${visitedStages.size}/4)`;
       document.querySelectorAll('.step-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
       document.getElementById('st-title').textContent = stages[idx].title;
       document.getElementById('st-desc').textContent = stages[idx].desc;
       targetRotY = (idx - 1.5) * -0.22;
+      render2D();
+      if (visitedStages.size === 4 && !ra2Completed) {
+        ra2Completed = true;
+        EbookIA.Core.markComplete('ra2');
+      }
     }
 
-    function sendPulse() {
+    function speakStage() {
+      EbookIA.Voice.speak(stages[activeStage].audio);
+    }
+
+    let pulseTimers = [];
+    async function sendPulse() {
+      pulseTimers.forEach(clearTimeout);
+      pulseTimers = [];
+
+      const rawPrompt = document.getElementById('ra-prompt').value.trim() || "Explica qué es un agujero negro";
+      activeTokens = rawPrompt.split(/\s+/).filter(Boolean).slice(0, 6);
+      const out = document.getElementById('st-live-out');
+      out.classList.add('open');
+      out.innerHTML = `<strong>Tokens viajando en 3D:</strong> ${activeTokens.map(tk => `<code>"${esc(tk)}"</code>`).join(' ')}`;
+
       pulse = 0;
       setStage(0);
-      setTimeout(() => setStage(1), 650);
-      setTimeout(() => setStage(2), 1350);
-      setTimeout(() => setStage(3), 2100);
+      pulseTimers.push(setTimeout(() => setStage(1), 650));
+      pulseTimers.push(setTimeout(() => setStage(2), 1350));
+      pulseTimers.push(setTimeout(async () => {
+        setStage(3);
+        if (EbookIA.Gemini.getMode() !== "offline") {
+          out.innerHTML = `<strong>✨ Etapa 4 (Gemini en vivo):</strong> ⏳ Generando respuesta probable para «${esc(rawPrompt)}»...`;
+          const res = await EbookIA.Gemini.call({
+            task: "ra2_preview",
+            temperature: 0.6,
+            maxOutputTokens: 150,
+            systemInstruction: "Responde en máximo 2 oraciones claras para un estudiante de secundaria.",
+            prompt: rawPrompt
+          });
+          if (res.ok && res.text) {
+            out.innerHTML = `<strong>✨ Respuesta de Etapa 4 (Gemini):</strong> ${esc(res.text)}<br/><span style="font-size:0.74rem;opacity:0.85;">🛡️ Guardrail: Predicción estadística sobre tus ${activeTokens.length} tokens iniciales.</span>`;
+            EbookIA.Core.addXP(10, "Prompt lanzado en RA 2");
+            return;
+          }
+        }
+        out.innerHTML = `<strong>Etapa 4 (Guardrails + Predicción):</strong> Tus ${activeTokens.length} tokens atravesaron el tokenizador y la red Transformer. Activa Gemini en ⚙️ para ver aquí la respuesta real generada.`;
+      }, 2100));
     }
 
     let camStream = null;
     async function toggleAR() {
       const video = document.getElementById('ar-cam');
       const btn = document.getElementById('cam-btn');
+      const notice = document.getElementById('cam-notice');
       if (camStream) {
         camStream.getTracks().forEach(tr => tr.stop());
         camStream = null;
         video.style.display = 'none';
         btn.classList.remove('active');
-        btn.textContent = '📷 Activar Cámara RA';
+        btn.textContent = '📷 Cámara RA';
         return;
       }
       try {
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         video.srcObject = camStream;
         video.style.display = 'block';
+        notice.classList.remove('open');
         btn.classList.add('active');
-        btn.textContent = '⏹ Salir de Cámara RA';
+        btn.textContent = '⏹ Salir de RA';
       } catch (err) {
-        alert('Para usar la cámara RA en vivo, abre este enlace en tu celular o permite el acceso a la cámara.');
+        notice.classList.add('open');
       }
     }
 
     function openQR() {
-      const url = 'https://danieljuarez-ai.github.io/ebook-ia/ra2_viaje_prompt_3d.html';
+      const url = (window.EBOOK_CONFIG?.baseUrl || 'https://danieljuarez-ai.github.io/ebook-ia/') + 'ra2_viaje_prompt_3d.html';
       document.getElementById('qr-url').textContent = url;
       document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
       document.getElementById('qr-modal').classList.add('open');
     }
     function closeQR() { document.getElementById('qr-modal').classList.remove('open'); }
+
+    EbookIA.Core.mountShell({
+      moduleId: "ra2",
+      moduleName: "RA 2 · Viaje de un Prompt en 3D",
+      theme: "dark",
+      quickQuestions: [
+        "¿Qué ocurre exactamente en la Red Transformer?",
+        "¿Por qué el Guardrail va al final antes de mostrar la respuesta?",
+        "¿Qué pasa si envío un prompt con más tokens?"
+      ],
+      getContext: () => `Capa 3D activa: ${stages[activeStage].title}. Prompt actual: "${document.getElementById('ra-prompt').value}".`
+    });
   </script>
 </body>
 </html>

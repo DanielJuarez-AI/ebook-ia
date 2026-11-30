@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Módulo 1 · Infografía Clicable y Cápsula de Voz</title>
+  <link rel="stylesheet" href="assets/ebook-ui.css" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -139,6 +140,8 @@
       background: #fff;
       transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
       text-align: left;
+      color: var(--ink);
+      font-family: inherit;
     }
     .era-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
     .era-card.active {
@@ -190,6 +193,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.88rem;
+      font-family: inherit;
     }
     .sim-btn {
       background: var(--blue);
@@ -201,16 +205,20 @@
       cursor: pointer;
       font-size: 0.86rem;
     }
+    .sim-btn:disabled { opacity: 0.65; cursor: wait; }
     .sim-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .chip {
       font-size: 0.76rem;
       background: #fff;
       border: 1px solid #93c5fd;
       color: #1d4ed8;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
     }
+    .chip:hover { background: #dbeafe; }
     .sim-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -225,33 +233,33 @@
       font-size: 0.82rem;
       line-height: 1.4;
     }
-    .sim-out strong { display: block; margin-bottom: 4px; color: var(--blue); }
+    .sim-out strong { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; color: var(--blue); }
   </style>
 </head>
 <body>
-  <div class="app">
+  <main class="app">
     <div class="topbar">
       <span class="badge">CONEXIÓN 1 · Módulo 1 (Dimensión Declarativa)</span>
       <span style="font-size:0.78rem;color:var(--muted);">Infografía Clicable + Cápsula de Voz</span>
     </div>
 
     <!-- CÁPSULA DE VOZ -->
-    <div class="voice-card">
+    <section class="voice-card" aria-label="Cápsula de voz">
       <div class="voice-head">
         <div>
           <div class="voice-title">Cápsula de Voz: De ELIZA a los Modelos de Lenguaje</div>
           <div class="voice-sub">Narración educativa · Duración aprox. 35 s</div>
         </div>
         <div class="voice-controls">
-          <button class="btn-speed" id="speed-btn" onclick="toggleSpeed()">1.0x</button>
-          <button class="btn-play" id="play-btn" onclick="toggleVoice()">▶ Escuchar cápsula</button>
+          <button type="button" class="btn-speed" id="speed-btn" aria-label="Cambiar velocidad de narración" onclick="toggleSpeed()">1.0x</button>
+          <button type="button" class="btn-play" id="play-btn" onclick="toggleVoice()">▶ Escuchar cápsula</button>
         </div>
       </div>
-      <div class="wave" id="wave"></div>
-      <div class="transcript" id="transcript">
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <div class="transcript" id="transcript" aria-live="polite">
         Haz clic en «Escuchar cápsula» para oír la explicación guiada sobre cómo evolucionaron los chatbots desde reglas fijas hasta los Transformers.
       </div>
-    </div>
+    </section>
 
     <!-- INFOGRAFÍA CLICABLE -->
     <div class="section-title">
@@ -260,43 +268,52 @@
     </div>
 
     <div class="eras">
-      <button class="era-card active" onclick="selectEra(0, this)">
+      <button type="button" class="era-card active" aria-pressed="true" onclick="selectEra(0, this)">
         <span class="era-year">1966</span>
         <div class="era-name">Reglas rígidas (ELIZA)</div>
         <div class="era-short">Detecta palabras clave y responde con plantillas fijas.</div>
       </button>
-      <button class="era-card" onclick="selectEra(1, this)">
+      <button type="button" class="era-card" aria-pressed="false" onclick="selectEra(1, this)">
         <span class="era-year">2011–2016</span>
         <div class="era-name">PLN Estadístico</div>
         <div class="era-short">Asistentes de voz que clasifican intenciones y entidades.</div>
       </button>
-      <button class="era-card" onclick="selectEra(2, this)">
+      <button type="button" class="era-card" aria-pressed="false" onclick="selectEra(2, this)">
         <span class="era-year">2017+</span>
         <div class="era-name">Transformers y LLMs</div>
         <div class="era-short">Atención profunda sobre todo el contexto en paralelo.</div>
       </button>
     </div>
 
-    <div class="detail-box" id="detail-box"></div>
+    <div class="detail-box" id="detail-box" aria-live="polite"></div>
 
     <!-- COMPARADOR EN VIVO -->
-    <div class="sim-box">
+    <section class="sim-box" aria-label="Laboratorio comparador de generaciones">
       <div style="font-weight:700;font-size:0.9rem;color:#1e3a8a;">Laboratorio en vivo: ¿Cómo responde cada generación?</div>
       <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Escribe una frase o elige un ejemplo para comparar cómo la procesa cada tecnología:</div>
       <div class="sim-row">
-        <input id="sim-input" type="text" value="Me siento nervioso por mi examen de historia" />
-        <button class="sim-btn" onclick="runCompare()">Comparar respuestas</button>
+        <label for="sim-input" class="sr-only">Frase para comparar entre generaciones de IA</label>
+        <input id="sim-input" type="text" value="Me siento nervioso por mi examen de historia" maxlength="220" />
+        <button type="button" class="sim-btn" id="compare-btn" onclick="runCompare()">Comparar respuestas</button>
       </div>
       <div class="sim-chips">
-        <span class="chip" onclick="setPhrase('Me siento nervioso por mi examen de historia')">Examen de historia</span>
-        <span class="chip" onclick="setPhrase('¿Qué tiempo hace hoy en León?')">Clima en León</span>
-        <span class="chip" onclick="setPhrase('Explícame qué es un token con un ejemplo')">¿Qué es un token?</span>
+        <button type="button" class="chip" onclick="setPhrase('Me siento nervioso por mi examen de historia')">Examen de historia</button>
+        <button type="button" class="chip" onclick="setPhrase('¿Qué tiempo hace hoy en León?')">Clima en León</button>
+        <button type="button" class="chip" onclick="setPhrase('Explícame qué es un token con un ejemplo')">¿Qué es un token?</button>
+        <button type="button" class="chip" onclick="setPhrase('Tengo duda sobre las fracciones equivalentes')">Fracciones</button>
       </div>
-      <div class="sim-grid" id="sim-grid"></div>
-    </div>
-  </div>
+      <div class="sim-grid" id="sim-grid" aria-live="polite"></div>
+    </section>
+  </main>
 
+  <script src="assets/config.js"></script>
+  <script src="assets/gemini-client.js"></script>
+  <script src="assets/voice-narrator.js"></script>
+  <script src="assets/ebook-core.js"></script>
   <script>
+    const esc = EbookIA.escapeHtml;
+    let activeEraIdx = 0;
+
     const eras = [
       {
         title: "1966 · ELIZA y los sistemas basados en reglas",
@@ -316,17 +333,28 @@
     ];
 
     const visited = new Set([0]);
+    let m1Completed = false;
+
     function selectEra(idx, el) {
-      document.querySelectorAll('.era-card').forEach(c => c.classList.remove('active'));
+      activeEraIdx = idx;
+      document.querySelectorAll('.era-card').forEach(c => {
+        c.classList.remove('active');
+        c.setAttribute('aria-pressed', 'false');
+      });
       el.classList.add('active');
+      el.setAttribute('aria-pressed', 'true');
       visited.add(idx);
       document.getElementById('explored-count').textContent = `${visited.size} / 3 exploradas`;
       const e = eras[idx];
       document.getElementById('detail-box').innerHTML = `
-        <h3>${e.title}</h3>
-        <p>${e.desc}</p>
-        <div class="pill-row">${e.pills.map(p => `<span class="pill">${p}</span>`).join('')}</div>
+        <h3>${esc(e.title)}</h3>
+        <p>${esc(e.desc)}</p>
+        <div class="pill-row">${e.pills.map(p => `<span class="pill">${esc(p)}</span>`).join('')}</div>
       `;
+      if (visited.size === 3 && !m1Completed) {
+        m1Completed = true;
+        EbookIA.Core.markComplete('m1');
+      }
     }
     selectEra(0, document.querySelector('.era-card'));
 
@@ -335,44 +363,78 @@
       runCompare();
     }
 
-    function runCompare() {
-      const txt = document.getElementById('sim-input').value.trim() || "Hola";
+    function localCompare(txt) {
       const low = txt.toLowerCase();
-
-      let eliza = `«¿Por qué dices "${txt}"? Cuéntame más sobre eso.» (Plantilla genérica sin entender)`;
-      if (low.includes('nervioso') || low.includes('triste') || low.includes('siento')) {
-        eliza = `«¿Desde cuándo te sientes así? ¿Qué relación tiene con tu familia o escuela?» (Regla: palabra "siento/nervioso")`;
-      } else if (low.includes('tiempo') || low.includes('clima')) {
+      let eliza = `«¿Por qué dices "${esc(txt)}"? Cuéntame más sobre eso.» (Plantilla genérica sin entender)`;
+      if (/(nervios|triste|siento|miedo|estres)/i.test(low)) {
+        eliza = `«¿Desde cuándo te sientes así? ¿Qué relación tiene con tu escuela o familia?» (Regla: palabra emocional)`;
+      } else if (/(tiempo|clima|lluvia|calor)/i.test(low)) {
         eliza = `«¿Qué te hace pensar en el tiempo?» (No puede consultar datos reales)`;
+      } else if (/(hola|buenos|buenas)/i.test(low)) {
+        eliza = `«Hola. ¿Qué problema te gustaría contarme hoy?» (Plantilla de saludo)`;
       }
 
       let pln = `Intención detectada: DESCONOCIDA (confianza 28%). Respuesta: «Lo siento, no entendí tu comando.»`;
-      if (low.includes('tiempo') || low.includes('clima')) {
+      if (/(tiempo|clima)/i.test(low)) {
         pln = `Intención: CONSULTAR_CLIMA · Entidad: León. Respuesta: «Hoy en León estará soleado, 24 °C.»`;
-      } else if (low.includes('examen') || low.includes('historia')) {
+      } else if (/(examen|historia|alarma|recordar)/i.test(low)) {
         pln = `Intención: RECORDATORIO (confianza 61%). Respuesta: «¿Quieres que programe una alarma para estudiar?»`;
-      } else if (low.includes('token')) {
-        pln = `Intención: BÚSQUEDA_WEB. Respuesta: «Esto es lo que encontré en la web sobre "token"...»`;
+      } else if (/(token|fraccion|qué es|que es)/i.test(low)) {
+        pln = `Intención: BÚSQUEDA_WEB. Respuesta: «Esto es lo que encontré en la web sobre tu consulta...»`;
       }
 
       let llm = `Analizando contexto completo en tokens → «Puedo ayudarte paso a paso: organicemos tu idea en 3 puntos clave y un ejemplo práctico para secundaria.»`;
-      if (low.includes('nervioso') || low.includes('examen')) {
+      if (/(nervioso|examen)/i.test(low)) {
         llm = `«Es normal sentir nervios antes de un examen de historia. Si quieres, dime qué tema entra y hacemos un repaso de 3 preguntas rápidas.»`;
       } else if (low.includes('token')) {
         llm = `«Un token es como una pieza de rompecabezas de texto (una palabra o sílaba). Por ejemplo, "computadora" se divide en piezas para predecir la siguiente palabra.»`;
-      } else if (low.includes('tiempo') || low.includes('clima')) {
+      } else if (/(tiempo|clima)/i.test(low)) {
         llm = `«Como modelo de lenguaje predigo texto, no tengo sensores en vivo a menos que me conecten a una herramienta de clima. Verifica siempre datos en tiempo real.»`;
+      } else if (low.includes('fraccion')) {
+        llm = `«Las fracciones equivalentes representan la misma parte de un entero, como 1/2 y 2/4. ¿Quieres practicar con un ejemplo visual?»`;
       }
-
-      document.getElementById('sim-grid').innerHTML = `
-        <div class="sim-out"><strong>1966 · ELIZA (Reglas)</strong>${eliza}</div>
-        <div class="sim-out"><strong>2014 · PLN Estadístico</strong>${pln}</div>
-        <div class="sim-out"><strong>2017+ · LLM (Transformer)</strong>${llm}</div>
-      `;
+      return { eliza, pln, llm };
     }
-    runCompare();
 
-    // Cápsula de voz con Web Speech API + visualizador
+    async function runCompare(allowGemini = true) {
+      const txt = document.getElementById('sim-input').value.trim() || "Hola";
+      const local = localCompare(txt);
+      const grid = document.getElementById('sim-grid');
+
+      const renderCards = (eliza, pln, llm, isLive) => {
+        const badge = isLive ? `<span class="eia-ai-tag">✨ Gemini en vivo</span>` : `<span class="eia-ai-tag local">Local</span>`;
+        grid.innerHTML = `
+          <div class="sim-out"><strong><span>1966 · ELIZA (Reglas)</span></strong>${eliza}</div>
+          <div class="sim-out"><strong><span>2014 · PLN Estadístico</span></strong>${pln}</div>
+          <div class="sim-out"><strong><span>2017+ · LLM</span>${badge}</strong>${llm}</div>
+        `;
+      };
+
+      renderCards(local.eliza, local.pln, local.llm, false);
+
+      if (allowGemini && EbookIA.Gemini.getMode() !== "offline") {
+        const btn = document.getElementById('compare-btn');
+        btn.disabled = true;
+        renderCards(local.eliza, local.pln, '⏳ Generando respuesta en vivo con Gemini...', false);
+        const res = await EbookIA.Gemini.call({
+          task: "m1_compare",
+          temperature: 0.6,
+          maxOutputTokens: 160,
+          cacheKey: `m1_${txt.toLowerCase()}`,
+          systemInstruction: "Responde a esta frase de un alumno de secundaria en máximo 2 oraciones claras y útiles, mostrando cómo responde un LLM moderno.",
+          prompt: txt
+        });
+        btn.disabled = false;
+        if (res.ok && res.text) {
+          renderCards(local.eliza, local.pln, `«${esc(res.text)}»`, true);
+        } else {
+          renderCards(local.eliza, local.pln, local.llm, false);
+        }
+      }
+    }
+    runCompare(false);
+
+    // Cápsula de voz unificada con EbookIA.Voice + visualizador
     const waveEl = document.getElementById('wave');
     for (let i = 0; i < 28; i++) {
       const b = document.createElement('div');
@@ -388,14 +450,15 @@
       "Hoy, los modelos Transformer analizan todo el contexto mediante tokens y probabilidad. Son muy fluidos, pero por eso mismo pueden cometer errores y debemos verificarlos."
     ];
 
+    const rates = [0.9, 1.0, 1.2];
+    let rateIdx = 1;
     let speaking = false;
-    let rate = 1.0;
     let waveTimer = null;
-    let lineIdx = 0;
 
     function toggleSpeed() {
-      rate = rate === 1.0 ? 1.2 : 1.0;
-      document.getElementById('speed-btn').textContent = rate.toFixed(1) + 'x';
+      rateIdx = (rateIdx + 1) % rates.length;
+      const r = EbookIA.Voice.setRate(rates[rateIdx]);
+      document.getElementById('speed-btn').textContent = r.toFixed(1) + 'x';
     }
 
     function animateWave(on) {
@@ -413,45 +476,39 @@
       }, 140);
     }
 
-    function speakNext() {
-      if (!speaking || lineIdx >= scriptLines.length) {
-        speaking = false;
-        animateWave(false);
-        document.getElementById('play-btn').textContent = '▶ Escuchar cápsula';
-        return;
-      }
-      const line = scriptLines[lineIdx];
-      document.getElementById('transcript').textContent = `🎙️ "${line}"`;
-      if (!('speechSynthesis' in window)) {
-        setTimeout(() => { lineIdx++; speakNext(); }, 4000);
-        return;
-      }
-      const utt = new SpeechSynthesisUtterance(line);
-      utt.lang = 'es-MX';
-      utt.rate = rate;
-      const voices = speechSynthesis.getVoices();
-      const esVoice = voices.find(v => v.lang.startsWith('es'));
-      if (esVoice) utt.voice = esVoice;
-      utt.onend = () => { lineIdx++; speakNext(); };
-      utt.onerror = () => { speaking = false; animateWave(false); document.getElementById('play-btn').textContent = '▶ Escuchar cápsula'; };
-      speechSynthesis.speak(utt);
-    }
-
     function toggleVoice() {
       if (speaking) {
         speaking = false;
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        EbookIA.Voice.stop();
         animateWave(false);
         document.getElementById('play-btn').textContent = '▶ Escuchar cápsula';
-      } else {
-        speaking = true;
-        lineIdx = 0;
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
-        document.getElementById('play-btn').textContent = '⏸ Pausar cápsula';
-        animateWave(true);
-        speakNext();
+        return;
       }
+      speaking = true;
+      document.getElementById('play-btn').textContent = '⏸ Pausar cápsula';
+      animateWave(true);
+      EbookIA.Voice.speakSequence(scriptLines, {
+        onLine: (_, line) => {
+          document.getElementById('transcript').textContent = `🎙️ "${line}"`;
+        },
+        onComplete: () => {
+          speaking = false;
+          animateWave(false);
+          document.getElementById('play-btn').textContent = '▶ Escuchar cápsula';
+        }
+      });
     }
+
+    EbookIA.Core.mountShell({
+      moduleId: "m1",
+      moduleName: "Módulo 1 · ¿Qué es la IA Conversacional?",
+      quickQuestions: [
+        "¿Por qué ELIZA no aprendía de las conversaciones?",
+        "¿Qué diferencia hay entre PLN estadístico y un Transformer?",
+        "¿Por qué un LLM moderno sigue necesitando verificación?"
+      ],
+      getContext: () => `Etapa seleccionada en la infografía: ${eras[activeEraIdx].title}.`
+    });
   </script>
 </body>
 </html>

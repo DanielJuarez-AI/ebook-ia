@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Módulo 5 · Reto: ¿Mito, Hecho o Alucinación?</title>
+  <link rel="stylesheet" href="assets/ebook-ui.css" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -27,7 +28,7 @@
       color: var(--ink);
     }
     .app {
-      max-width: 800px;
+      max-width: 820px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -53,13 +54,42 @@
       border-radius: 999px;
       border: 1px solid #fde68a;
     }
-    .score { font-weight: 700; font-size: 0.86rem; color: var(--muted); }
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .score { font-weight: 700; font-size: 0.84rem; color: var(--muted); }
+    .streak {
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: #ffedd5;
+      color: #9a3412;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .timer-toggle {
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .timer-toggle.on {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: var(--amber);
+    }
     .prog-track {
       height: 7px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .prog-fill {
       height: 100%;
@@ -67,6 +97,19 @@
       background: var(--amber);
       transition: width 0.25s;
     }
+    .timer-bar-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .timer-bar-wrap.open { display: flex; }
+    .timer-track { flex: 1; height: 6px; background: #fde68a; border-radius: 999px; overflow: hidden; }
+    .timer-fill { height: 100%; width: 100%; background: #d97706; transition: width 0.2s linear; }
+
     .case-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -87,8 +130,13 @@
       font-weight: 700;
       cursor: pointer;
       font-size: 0.9rem;
+      color: var(--ink);
     }
-    .btns button:hover { background: var(--amber-soft); border-color: var(--amber); }
+    .btns button:hover:not(:disabled) { background: var(--amber-soft); border-color: var(--amber); }
+    .btns button:disabled { cursor: default; opacity: 0.85; }
+    .btns button.ans-ok { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .btns button.ans-bad { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
     .fb {
       margin-top: 12px;
       padding: 12px 14px;
@@ -98,6 +146,7 @@
     }
     .ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
     .bad { background: var(--bad-bg); color: var(--bad); border: 1px solid #fecaca; }
+    .analogy { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
     .next {
       margin-top: 10px;
       background: var(--amber);
@@ -107,6 +156,18 @@
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .ghost {
+      margin-top: 10px;
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
     }
     .summary { display: none; }
     .summary.open { display: block; }
@@ -123,6 +184,19 @@
       background: #f8fafc;
     }
     .dim-card strong { display: block; font-size: 0.85rem; margin-bottom: 4px; }
+    .remedial-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
     .cert-box {
       border: 2px dashed var(--amber);
       background: var(--amber-soft);
@@ -139,84 +213,236 @@
       width: 240px;
       max-width: 100%;
     }
+    .cert-preview {
+      margin-top: 12px;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid #fde68a;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <main class="app">
     <div id="quiz-view">
       <div class="header">
         <span class="dim" id="q-dim">Dimensión</span>
-        <span class="score" id="q-score">Aciertos: 0 / 9</span>
+        <div class="hud-right">
+          <span class="streak" id="q-streak">🔥 Racha: 0</span>
+          <span class="score" id="q-score">Aciertos: 0 / 9</span>
+          <button type="button" class="timer-toggle" id="timer-btn" onclick="toggleTimerMode()">⏱️ Contrarreloj: OFF</button>
+        </div>
       </div>
-      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="prog-track" aria-hidden="true"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="timer-bar-wrap" id="timer-bar-wrap">
+        <span id="timer-sec">25s</span>
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+      </div>
       <div class="case-box" id="q-text"></div>
-      <div class="btns">
-        <button onclick="answer('Mito')">🔮 Mito</button>
-        <button onclick="answer('Hecho')">✅ Hecho</button>
-        <button onclick="answer('Alucinación')">🌀 Alucinación</button>
+      <div class="btns" id="ans-btns">
+        <button type="button" data-choice="Mito" onclick="answer('Mito')">🔮 Mito</button>
+        <button type="button" data-choice="Hecho" onclick="answer('Hecho')">✅ Hecho</button>
+        <button type="button" data-choice="Alucinación" onclick="answer('Alucinación')">🌀 Alucinación</button>
       </div>
-      <div id="q-fb"></div>
+      <div id="q-fb" aria-live="polite"></div>
+      <div id="q-analogy" aria-live="polite"></div>
     </div>
 
     <div class="summary" id="summary-view">
       <h2 style="margin:0 0 6px;">Resultado Integral por Dimensión</h2>
       <p style="margin:0;font-size:0.9rem;color:var(--muted);" id="final-msg"></p>
       <div class="dim-grid" id="dim-grid"></div>
+      <div class="remedial-box" id="remedial-box"></div>
+
       <div class="cert-box">
-        <div style="font-weight:800;font-size:0.95rem;margin-bottom:6px;">🎓 Constancia de E-Book Completado</div>
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-          <input id="stu-name" type="text" placeholder="Escribe tu nombre completo..." />
-          <button class="next" style="margin-top:0;" onclick="genCert()">Generar constancia</button>
+        <div style="font-weight:800;font-size:0.95rem;margin-bottom:6px;">🎓 Constancia Descargable de E-Book Completado</div>
+        <div class="no-print" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <label for="stu-name" class="sr-only">Nombre completo del estudiante</label>
+          <input id="stu-name" type="text" placeholder="Escribe tu nombre completo..." maxlength="60" />
+          <button type="button" class="next" style="margin-top:0;" onclick="genCert()">Generar constancia</button>
         </div>
         <div id="cert-out" style="margin-top:10px;"></div>
       </div>
-      <button class="next" onclick="restartAll()">Volver a intentar el reto</button>
-    </div>
-  </div>
 
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="next" onclick="restartAll()">🔀 Nuevo reto aleatorio</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/gemini-client.js"></script>
+  <script src="assets/ebook-core.js"></script>
   <script>
-    const items = [
-      // Declarativa
+    const esc = EbookIA.escapeHtml;
+
+    // Banco ampliado de 15 casos (5 por dimensión)
+    const questionBank = [
+      // Declarativa (5)
       { key: "dec", dim: "Dimensión Declarativa · Saber Qué", text: "Un LLM divide el texto en unidades llamadas tokens y calcula probabilidades para predecir la siguiente secuencia en lugar de «entender» como un ser humano.", ans: "Hecho", exp: "Los LLMs operan sobre tokens, ventana de contexto y distribuciones de probabilidad." },
       { key: "dec", dim: "Dimensión Declarativa · Saber Qué", text: "ELIZA (1966) ya utilizaba redes neuronales Transformer para aprender de cada conversación con los usuarios.", ans: "Mito", exp: "ELIZA funcionaba con reglas rígidas y coincidencia de palabras clave; los Transformers surgieron en 2017." },
       { key: "dec", dim: "Dimensión Declarativa · Saber Qué", text: "Un chatbot afirma con seguridad que «Joseph Weizenbaum inventó los Transformers en 1966 en la Universidad de Oxford».", ans: "Alucinación", exp: "Mezcla un autor real (Weizenbaum, 1966, creador de ELIZA en el MIT) con una arquitectura y universidad falsas." },
-      // Procedimental
+      { key: "dec", dim: "Dimensión Declarativa · Saber Qué", text: "La «ventana de contexto» es la cantidad máxima de tokens que la IA puede considerar a la vez durante una conversación activa.", ans: "Hecho", exp: "Todo lo que queda fuera de la ventana de contexto ya no puede ser atendido directamente por el modelo." },
+      { key: "dec", dim: "Dimensión Declarativa · Saber Qué", text: "Un modelo de IA publicó en el Diario Oficial de 2024 que la palabra «token» significa «memoria infinita» en latín.", ans: "Alucinación", exp: "Inventa una publicación oficial y una etimología falsa con tono seguro." },
+
+      // Procedimental (5)
       { key: "pro", dim: "Dimensión Procedimental · Saber Cómo", text: "Definir Rol, Contexto, Tarea y Formato en un prompt ayuda a que la IA entregue respuestas mucho más claras y útiles para estudiar.", ans: "Hecho", exp: "Estructurar esas 4 piezas reduce la ambigüedad y guía mejor la generación del modelo." },
       { key: "pro", dim: "Dimensión Procedimental · Saber Cómo", text: "Un asistente de IA cita textualmente: «El Tratado de Versalles se firmó en 1945 en Tokio para dar fin a la Primera Guerra Mundial».", ans: "Alucinación", exp: "Combina un hecho real con año y lugar inventados (fue en 1919 en Versalles, Francia)." },
       { key: "pro", dim: "Dimensión Procedimental · Saber Cómo", text: "Si escribes un prompt de 3 palabras como «hazme mi tarea», la IA adivinará exactamente tu grado escolar y formato sin equivocarse.", ans: "Mito", exp: "Los prompts vagos producen respuestas genéricas porque el modelo no conoce tu contexto ni meta." },
-      // Actitudinal
+      { key: "pro", dim: "Dimensión Procedimental · Saber Cómo", text: "Cuando detectas un dato sospechoso generado por un LLM, hacer preguntas de verificación y contrastar fuentes te ayuda a detectar alucinaciones.", ans: "Hecho", exp: "La verificación activa sobre fechas, nombres y citas evita propagar errores." },
+      { key: "pro", dim: "Dimensión Procedimental · Saber Cómo", text: "Subir la temperatura de un modelo a su nivel máximo elimina por completo cualquier alucinación.", ans: "Mito", exp: "Una temperatura alta aumenta la aleatoriedad en la elección de tokens y eleva el riesgo de imprecisiones." },
+
+      // Actitudinal (5)
       { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "«Si un modelo de IA responde en segundos, significa que tiene conciencia propia y nunca necesita que verifiques sus datos».", ans: "Mito", exp: "La rapidez de generación no equivale a conciencia ni garantiza exactitud sin verificación." },
       { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "Nunca debes compartir contraseñas, dirección, teléfono ni datos personales de compañeros en un chatbot público.", ans: "Hecho", exp: "Cuidar tu identidad digital y la de los demás es una regla básica de seguridad con IA." },
-      { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "La IA asegura que «según la Ley Digital Escolar 2025, está permitido copiar y pegar ensayos completos sin citar ni revisar».", ans: "Alucinación", exp: "Inventa una supuesta ley para respaldar una práctica contraria a la honestidad académica." }
+      { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "La IA asegura que «según la Ley Digital Escolar 2025, está permitido copiar y pegar ensayos completos sin citar ni revisar».", ans: "Alucinación", exp: "Inventa una supuesta ley para respaldar una práctica contraria a la honestidad académica." },
+      { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "Como los modelos aprenden de textos escritos por humanos, pueden reproducir sesgos culturales o estereotipos si no se cuestionan.", ans: "Hecho", exp: "Los datos históricos contienen sesgos humanos que pueden reflejarse en las salidas del modelo." },
+      { key: "act", dim: "Dimensión Actitudinal · Saber Ser", text: "Si un chatbot es gratuito, toda la información privada que escribas queda cifrada solo para tu profesor y nunca sale del navegador.", ans: "Mito", exp: "Muchos servicios externos procesan y registran prompts en servidores remotos; nunca expongas datos sensibles." }
     ];
 
-    let i = 0, score = 0, answered = false;
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildRoundItems() {
+      const dec = shuffleArr(questionBank.filter(q => q.key === 'dec')).slice(0, 3);
+      const pro = shuffleArr(questionBank.filter(q => q.key === 'pro')).slice(0, 3);
+      const act = shuffleArr(questionBank.filter(q => q.key === 'act')).slice(0, 3);
+      return shuffleArr([...dec, ...pro, ...act]);
+    }
+
+    let items = buildRoundItems();
+    let isRemedialMode = false;
+    let i = 0, score = 0, streak = 0, answered = false;
+    let timerMode = false, timerId = null, timeLeft = 25;
     const dimScores = { dec: 0, pro: 0, act: 0 };
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function toggleTimerMode() {
+      timerMode = !timerMode;
+      const btn = document.getElementById('timer-btn');
+      btn.classList.toggle('on', timerMode);
+      btn.textContent = timerMode ? '⏱️ Contrarreloj: ON' : '⏱️ Contrarreloj: OFF';
+      if (timerMode && !answered) startTimer();
+      else {
+        stopTimer();
+        document.getElementById('timer-bar-wrap').classList.remove('open');
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      const wrap = document.getElementById('timer-bar-wrap');
+      if (!timerMode) { wrap.classList.remove('open'); return; }
+      wrap.classList.add('open');
+      timeLeft = 25;
+      document.getElementById('timer-sec').textContent = `${timeLeft}s`;
+      document.getElementById('timer-fill').style.width = '100%';
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer-sec').textContent = `${Math.max(0, timeLeft)}s`;
+        document.getElementById('timer-fill').style.width = `${(Math.max(0, timeLeft) / 25) * 100}%`;
+        if (timeLeft <= 0) {
+          stopTimer();
+          if (!answered) answer('__TIMEOUT__');
+        }
+      }, 1000);
+    }
 
     function renderQ() {
       answered = false;
       const item = items[i];
-      document.getElementById('q-dim').textContent = `${item.dim} (${i + 1}/${items.length})`;
+      document.getElementById('q-dim').textContent = `${item.dim} (${i + 1}/${items.length})${isRemedialMode ? ' · Repaso' : ''}`;
       document.getElementById('q-score').textContent = `Aciertos: ${score} / ${items.length}`;
+      document.getElementById('q-streak').textContent = `🔥 Racha: ${streak}`;
       document.getElementById('prog-fill').style.width = `${(i / items.length) * 100}%`;
       document.getElementById('q-text').textContent = item.text;
       document.getElementById('q-fb').innerHTML = '';
+      document.getElementById('q-analogy').innerHTML = '';
+      document.querySelectorAll('#ans-btns button').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('ans-ok', 'ans-bad');
+      });
+      if (timerMode) startTimer();
     }
 
     function answer(choice) {
       if (answered) return;
       answered = true;
+      stopTimer();
+
       const item = items[i];
       const correct = choice === item.ans;
-      if (correct) { score++; dimScores[item.key]++; }
+      if (correct) {
+        score++;
+        streak++;
+        if (!isRemedialMode && dimScores[item.key] !== undefined) dimScores[item.key]++;
+        EbookIA.Core.addXP(10, streak >= 3 ? `Racha x${streak}` : "Acierto en Reto");
+      } else {
+        streak = 0;
+      }
+
+      document.querySelectorAll('#ans-btns button').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.choice === item.ans) b.classList.add('ans-ok');
+        else if (b.dataset.choice === choice && !correct) b.classList.add('ans-bad');
+      });
+
       document.getElementById('q-score').textContent = `Aciertos: ${score} / ${items.length}`;
+      document.getElementById('q-streak').textContent = `🔥 Racha: ${streak}`;
+
       const btnLabel = i < items.length - 1 ? "Siguiente caso →" : "Ver resultado final →";
+      const headerTxt = choice === '__TIMEOUT__'
+        ? `⏰ Tiempo agotado · Respuesta: ${item.ans}`
+        : correct
+          ? '¡Correcto!'
+          : `Respuesta: ${item.ans}`;
+
       document.getElementById('q-fb').innerHTML = `
         <div class="fb ${correct ? 'ok' : 'bad'}">
-          <strong>${correct ? '¡Correcto!' : 'Respuesta: ' + item.ans}</strong> — ${item.exp}
+          <strong>${esc(headerTxt)}</strong> — ${esc(item.exp)}
         </div>
-        <button class="next" onclick="nextQ()">${btnLabel}</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="next" onclick="nextQ()">${btnLabel}</button>
+          <button type="button" class="ghost" id="why-btn" onclick="explainWithGemini()">🤖 ¿Por qué? Explícamelo con un ejemplo</button>
+        </div>
       `;
+    }
+
+    async function explainWithGemini() {
+      const item = items[i];
+      const out = document.getElementById('q-analogy');
+      if (EbookIA.Gemini.getMode() === "offline") {
+        out.innerHTML = `<div class="fb analogy"><strong>Ejemplo LexiLab (Local):</strong> ${esc(item.exp)} Activa Gemini en ⚙️ para recibir analogías personalizadas según cada caso.</div>`;
+        return;
+      }
+      const btn = document.getElementById('why-btn');
+      btn.disabled = true;
+      out.innerHTML = `<div class="fb analogy">⏳ LexiLab está preparando una analogía sencilla...</div>`;
+      const res = await EbookIA.Gemini.call({
+        task: "m5_analogy",
+        temperature: 0.6,
+        maxOutputTokens: 220,
+        systemInstruction: "Explica a un alumno de secundaria en 2 o 3 oraciones con una analogía cotidiana por qué este caso es un Mito, Hecho o Alucinación.",
+        prompt: `Caso: ${item.text}\nClasificación correcta: ${item.ans}\nExplicación base: ${item.exp}`
+      });
+      btn.disabled = false;
+      if (res.ok && res.text) {
+        out.innerHTML = `<div class="fb analogy"><strong>🤖 Analogía LexiLab (Gemini):</strong> ${esc(res.text)}</div>`;
+      } else {
+        out.innerHTML = `<div class="fb analogy"><strong>Explicación:</strong> ${esc(item.exp)}</div>`;
+      }
     }
 
     function nextQ() {
@@ -225,9 +451,15 @@
     }
 
     function showSummary() {
+      stopTimer();
       document.getElementById('quiz-view').style.display = 'none';
       document.getElementById('summary-view').classList.add('open');
-      document.getElementById('final-msg').textContent = `Obtuviste ${score} de ${items.length} aciertos totales (${Math.round((score / items.length) * 100)}%).`;
+
+      const pct = Math.round((score / items.length) * 100);
+      document.getElementById('final-msg').textContent = isRemedialMode
+        ? `Completaste el repaso adaptativo con ${score} de ${items.length} aciertos (${pct}%).`
+        : `Obtuviste ${score} de ${items.length} aciertos totales (${pct}%).`;
+
       const labels = [
         { k: 'dec', name: 'Declarativa (Saber Qué)' },
         { k: 'pro', name: 'Procedimental (Saber Cómo)' },
@@ -237,24 +469,178 @@
         <div class="dim-card">
           <strong>${l.name}</strong>
           <div style="font-size:1.2rem;font-weight:800;color:var(--amber);">${dimScores[l.k]} / 3</div>
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${dimScores[l.k] === 3 ? 'Dominado' : 'Repasa este módulo'}</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${dimScores[l.k] === 3 ? 'Dominado' : 'Repasa esta dimensión'}</div>
         </div>
       `).join('');
+
+      if (!isRemedialMode) {
+        EbookIA.Core.markComplete('m5');
+        if (score >= 7) EbookIA.Core.unlockBadge('graduado');
+      }
+
+      const weakest = [...labels].sort((a, b) => dimScores[a.k] - dimScores[b.k])[0];
+      const needsReview = dimScores[weakest.k] < 3;
+      const remBox = document.getElementById('remedial-box');
+      remBox.innerHTML = needsReview
+        ? `<span><strong>Área de refuerzo sugerida:</strong> ${esc(weakest.name)} (${dimScores[weakest.k]}/3)</span>
+           <button type="button" class="next" style="margin-top:0;background:#0d9488;" id="rem-btn" onclick="startRemedial('${weakest.k}','${esc(weakest.name)}')">✨ Repaso adaptativo con Gemini (3 casos)</button>`
+        : `<span><strong>¡Dominaste las 3 dimensiones (9/9)!</strong> Puedes descargar tu constancia abajo o generar otro repaso libre.</span>
+           <button type="button" class="next" style="margin-top:0;background:#0d9488;" id="rem-btn" onclick="startRemedial('dec','Desafío extra')">✨ 3 casos extra con Gemini</button>`;
+    }
+
+    async function startRemedial(dimKey, dimName) {
+      const btn = document.getElementById('rem-btn');
+      let remedialItems = [];
+
+      if (EbookIA.Gemini.getMode() !== "offline") {
+        btn.disabled = true;
+        btn.textContent = "⏳ Creando repaso...";
+        const res = await EbookIA.Gemini.call({
+          task: "m5_remedial",
+          expectJson: true,
+          temperature: 0.75,
+          maxOutputTokens: 700,
+          systemInstruction: [
+            "Genera 3 casos nuevos para el reto '¿Mito, Hecho o Alucinación?' enfocados en la dimensión indicada para estudiantes de secundaria.",
+            "Debe haber 1 Mito, 1 Hecho y 1 Alucinación en orden aleatorio.",
+            'Devuelve SOLO JSON: {"cases":[{"text":"...","ans":"Mito|Hecho|Alucinación","exp":"..."}]}'
+          ].join("\n"),
+          prompt: `Dimensión a reforzar: ${dimName} (${dimKey}).`
+        });
+        btn.disabled = false;
+        if (res.ok && res.json && Array.isArray(res.json.cases) && res.json.cases.length === 3) {
+          remedialItems = res.json.cases.map(c => ({
+            key: dimKey,
+            dim: `${dimName} (✨ Gemini)`,
+            text: c.text,
+            ans: ['Mito', 'Hecho', 'Alucinación'].includes(c.ans) ? c.ans : 'Hecho',
+            exp: c.exp || "Verifica siempre los datos y la fuente."
+          }));
+        }
+      }
+
+      if (!remedialItems.length) {
+        remedialItems = shuffleArr(questionBank.filter(q => q.key === dimKey)).slice(0, 3);
+      }
+
+      isRemedialMode = true;
+      items = remedialItems;
+      i = 0; score = 0; streak = 0;
+      document.getElementById('summary-view').classList.remove('open');
+      document.getElementById('quiz-view').style.display = 'block';
+      renderQ();
     }
 
     function genCert() {
-      const name = document.getElementById('stu-name').value.trim() || 'Estudiante';
-      document.getElementById('cert-out').innerHTML = `
-        <div style="background:#fff;border:1px solid #fde68a;border-radius:10px;padding:12px;text-align:center;">
-          <div style="font-size:0.75rem;color:#92400e;font-weight:700;">UNIVERSIDAD IBEROAMERICANA LEÓN · E-BOOK INTERACTIVO</div>
-          <div style="font-size:1.05rem;font-weight:800;margin:4px 0;">${name}</div>
-          <div style="font-size:0.82rem;color:#475569;">Completó «Inteligencia Artificial Conversacional: De las Reglas a los Modelos de Lenguaje» con ${score}/${items.length} aciertos.</div>
+      const rawName = document.getElementById('stu-name').value.trim() || 'Estudiante';
+      const safeName = rawName.slice(0, 60);
+      const prog = EbookIA.Core.getProgress();
+      const unlockedBadges = Object.keys(prog.badges)
+        .filter(k => prog.badges[k] && EbookIA.Core.BADGE_DEFS[k])
+        .map(k => `${EbookIA.Core.BADGE_DEFS[k].icon} ${EbookIA.Core.BADGE_DEFS[k].name}`);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 800;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo elegante
+      const bg = ctx.createLinearGradient(0, 0, 1200, 800);
+      bg.addColorStop(0, '#fffbeb');
+      bg.addColorStop(1, '#ffffff');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1200, 800);
+
+      // Marco
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(28, 28, 1144, 744);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(48, 48, 1104, 704);
+
+      // Encabezado
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(48, 48, 1104, 108);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 24px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('UNIVERSIDAD IBEROAMERICANA LEÓN · INGENIERÍA EN INTELIGENCIA ARTIFICIAL', 600, 96);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '19px system-ui, sans-serif';
+      ctx.fillText('E-Book Interactivo con Realidad Aumentada e Inteligencia Artificial', 600, 130);
+
+      // Título
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 46px system-ui, sans-serif';
+      ctx.fillText('CONSTANCIA DE APRENDIZAJE', 600, 232);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '24px system-ui, sans-serif';
+      ctx.fillText('Se otorga el presente reconocimiento a:', 600, 288);
+
+      // Nombre
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 44px system-ui, sans-serif';
+      ctx.fillText(safeName, 600, 355);
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(260, 378);
+      ctx.lineTo(940, 378);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '22px system-ui, sans-serif';
+      ctx.fillText('Por completar satisfactoriamente el e-book interactivo:', 600, 425);
+      ctx.font = 'bold 24px system-ui, sans-serif';
+      ctx.fillText('«Inteligencia Artificial Conversacional: De las Reglas a los Modelos de Lenguaje»', 600, 462);
+
+      // Puntajes
+      const pct = Math.round((score / items.length) * 100);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(150, 495, 900, 112);
+      ctx.strokeStyle = '#fcd34d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(150, 495, 900, 112);
+
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 26px system-ui, sans-serif';
+      ctx.fillText(`Evaluación Integral: ${score}/${items.length} aciertos (${pct}%) · ${prog.xp} XP acumulados`, 600, 538);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '20px system-ui, sans-serif';
+      ctx.fillText(`Declarativa: ${dimScores.dec}/3   |   Procedimental: ${dimScores.pro}/3   |   Actitudinal: ${dimScores.act}/3`, 600, 580);
+
+      // Insignias y folio
+      const badgeLine = unlockedBadges.length ? `Insignias: ${unlockedBadges.join('  ·  ')}` : 'Insignias en progreso';
+      ctx.fillStyle = '#0f766e';
+      ctx.font = 'bold 18px system-ui, sans-serif';
+      ctx.fillText(badgeLine, 600, 646);
+
+      const dateStr = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+      const code = 'IBERO-IA-' + Math.abs(safeName.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 9000 + 1000);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '17px system-ui, sans-serif';
+      ctx.fillText(`León, Guanajuato · ${dateStr} · Folio: ${code}`, 600, 706);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const out = document.getElementById('cert-out');
+      out.innerHTML = `
+        <img class="cert-preview" src="${dataUrl}" alt="Constancia de ${esc(safeName)}" />
+        <div class="no-print" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <a class="next" style="text-decoration:none;display:inline-block;margin-top:0;" href="${dataUrl}" download="constancia_ebook_ia.png">⬇️ Descargar Constancia (PNG)</a>
+          <button type="button" class="ghost" style="margin-top:0;" onclick="window.print()">🖨️ Guardar como PDF</button>
         </div>
       `;
     }
 
     function restartAll() {
-      i = 0; score = 0; dimScores.dec = 0; dimScores.pro = 0; dimScores.act = 0;
+      isRemedialMode = false;
+      items = buildRoundItems();
+      i = 0; score = 0; streak = 0;
+      dimScores.dec = 0; dimScores.pro = 0; dimScores.act = 0;
       document.getElementById('summary-view').classList.remove('open');
       document.getElementById('quiz-view').style.display = 'block';
       document.getElementById('cert-out').innerHTML = '';
@@ -262,6 +648,17 @@
     }
 
     renderQ();
+
+    EbookIA.Core.mountShell({
+      moduleId: "m5",
+      moduleName: "Módulo 5 · Reto Final y Constancia",
+      quickQuestions: [
+        "¿Qué diferencia hay entre un Mito y una Alucinación?",
+        "¿Cómo repaso antes de responder?",
+        "¿Qué evalúa cada dimensión del conocimiento?"
+      ],
+      getContext: () => `Caso actual (${i + 1}/${items.length}): ${items[i]?.dim || ''}.`
+    });
   </script>
 </body>
 </html>

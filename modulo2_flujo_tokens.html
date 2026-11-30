@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Módulo 2 · Microvideo y Flujo de Tokenización</title>
+  <link rel="stylesheet" href="assets/ebook-ui.css" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -52,9 +53,10 @@
       border-radius: 999px;
       border: 1px solid #c7d2fe;
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tab {
       flex: 1;
+      min-width: 170px;
       padding: 9px 12px;
       border: 1px solid var(--border);
       background: #f1f5f9;
@@ -74,11 +76,24 @@
       color: #fff;
       border-radius: 12px;
       padding: 18px;
-      min-height: 230px;
+      min-height: 260px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       margin-bottom: 10px;
+    }
+    .v-progress {
+      height: 5px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .v-progress-fill {
+      height: 100%;
+      width: 25%;
+      background: #38bdf8;
+      transition: width 0.3s ease;
     }
     .scene-tag {
       font-size: 0.72rem;
@@ -97,6 +112,22 @@
       line-height: 1.5;
       margin-bottom: 10px;
     }
+    .scene-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .s-pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
     .video-controls {
       display: flex;
       align-items: center;
@@ -114,20 +145,26 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
+    .v-btn.ghost {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+    }
     .dots { display: flex; gap: 6px; }
     .dot {
       width: 26px;
-      height: 6px;
+      height: 8px;
+      border: none;
       border-radius: 999px;
       background: rgba(255,255,255,0.25);
       cursor: pointer;
+      padding: 0;
     }
     .dot.active { background: #38bdf8; }
 
     /* Flow Simulator */
     .flow-steps {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -149,6 +186,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.9rem;
+      font-family: inherit;
     }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .preset {
@@ -160,6 +198,24 @@
       border-radius: 999px;
       cursor: pointer;
       font-weight: 600;
+      font-family: inherit;
+    }
+    .preset:hover { background: #e0e7ff; }
+    .tok-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .tok-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--indigo);
+      background: #eef2ff;
+      padding: 2px 9px;
+      border-radius: 999px;
     }
     .tokens-box {
       display: flex;
@@ -196,7 +252,7 @@
       margin-bottom: 6px;
       font-size: 0.85rem;
     }
-    .prob-word { width: 105px; font-family: monospace; font-weight: 700; }
+    .prob-word { width: 120px; font-family: monospace; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
     .prob-track {
       flex: 1;
       height: 14px;
@@ -211,8 +267,8 @@
       transition: width 0.25s ease;
     }
     .prob-pct { width: 42px; text-align: right; font-weight: 700; font-size: 0.82rem; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .sample-btn {
-      margin-top: 8px;
       background: var(--indigo);
       color: #fff;
       border: none;
@@ -220,41 +276,56 @@
       padding: 9px 14px;
       font-weight: 700;
       cursor: pointer;
+      font-size: 0.85rem;
     }
+    .gemini-btn {
+      background: #0d9488;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .gemini-btn:disabled { opacity: 0.65; cursor: wait; }
     .sample-out {
       margin-top: 8px;
       padding: 10px 12px;
       border-radius: 8px;
       background: #eef2ff;
       font-size: 0.86rem;
+      line-height: 1.45;
       display: none;
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <main class="app">
     <div class="topbar">
       <span class="badge">CONEXIÓN 3 · Módulo 2 (Dimensión Declarativa)</span>
       <span style="font-size:0.78rem;color:var(--muted);">Microvideo + Esquema de Flujo Interactivo</span>
     </div>
 
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab(0)">🎬 Microvideo Explicativo</button>
-      <button class="tab" onclick="switchTab(1)">⚙️ Esquema de Flujo: Tokens y Probabilidad</button>
+    <div class="tabs" role="tablist" aria-label="Modos del Módulo 2">
+      <button type="button" class="tab active" id="tab-vid" role="tab" aria-selected="true" aria-controls="panel-0" onclick="switchTab(0)">🎬 Microvideo Explicativo</button>
+      <button type="button" class="tab" id="tab-flow" role="tab" aria-selected="false" aria-controls="panel-1" onclick="switchTab(1)">⚙️ Esquema de Flujo: Tokens y Probabilidad</button>
     </div>
 
     <!-- PANEL 0: MICROVIDEO -->
-    <div class="panel active" id="panel-0">
+    <section class="panel active" id="panel-0" role="tabpanel" aria-labelledby="tab-vid">
       <div class="video-stage">
         <div>
+          <div class="v-progress" aria-hidden="true"><div class="v-progress-fill" id="v-prog-fill"></div></div>
           <div class="scene-tag" id="sc-tag">Escena 1 de 4</div>
           <div class="scene-title" id="sc-title"></div>
           <div class="scene-visual" id="sc-visual"></div>
         </div>
         <div class="video-controls">
-          <div style="display:flex;gap:8px;">
-            <button class="v-btn" id="play-vid" onclick="toggleVideo()">▶ Reproducir con voz</button>
-            <button class="v-btn" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="nextScene()">Siguiente →</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="v-btn" id="play-vid" onclick="toggleVideo()">▶ Reproducir con voz</button>
+            <button type="button" class="v-btn ghost" id="vid-speed" onclick="toggleVidSpeed()">1.0x</button>
+            <button type="button" class="v-btn ghost" onclick="nextScene()">Siguiente →</button>
           </div>
           <div class="dots" id="dots"></div>
         </div>
@@ -262,10 +333,10 @@
       <div style="font-size:0.8rem;color:var(--muted);">
         Tip: Cambia a la pestaña <strong>Esquema de Flujo</strong> para experimentar en vivo con tus propias frases.
       </div>
-    </div>
+    </section>
 
     <!-- PANEL 1: ESQUEMA DE FLUJO -->
-    <div class="panel" id="panel-1">
+    <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-flow">
       <div class="flow-steps">
         <div class="flow-step">1. Tokenizador<span>Divide el texto en piezas</span></div>
         <div class="flow-step">2. Ventana de Contexto<span>Analiza pistas previas</span></div>
@@ -273,16 +344,21 @@
       </div>
 
       <div class="input-row">
-        <input id="flow-input" type="text" value="El cielo nocturno es" oninput="updateFlow()" />
+        <label for="flow-input" class="sr-only">Frase de entrada para tokenizar</label>
+        <input id="flow-input" type="text" value="El cielo nocturno es" oninput="updateFlow()" maxlength="240" />
       </div>
       <div class="presets">
-        <span class="preset" onclick="setFlow('El cielo nocturno es')">El cielo nocturno es...</span>
-        <span class="preset" onclick="setFlow('La inteligencia artificial puede')">La IA puede...</span>
-        <span class="preset" onclick="setFlow('En 1966 el programa ELIZA')">ELIZA en 1966...</span>
+        <button type="button" class="preset" onclick="setFlow('El cielo nocturno es')">El cielo nocturno es...</button>
+        <button type="button" class="preset" onclick="setFlow('La inteligencia artificial puede')">La IA puede...</button>
+        <button type="button" class="preset" onclick="setFlow('En 1966 el programa ELIZA')">ELIZA en 1966...</button>
+        <button type="button" class="preset" onclick="setFlow('La fotosíntesis transforma rápidamente')">Subpalabras en español...</button>
       </div>
 
-      <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">1. Oración dividida en bloques de tokens:</div>
-      <div class="tokens-box" id="tokens-box"></div>
+      <div class="tok-head">
+        <div style="font-size:0.82rem;font-weight:700;">1. Oración dividida en bloques de tokens:</div>
+        <span class="tok-count" id="tok-count">0 caracteres → 0 tokens</span>
+      </div>
+      <div class="tokens-box" id="tokens-box" aria-live="polite"></div>
 
       <div class="temp-row">
         <label for="temp">Temperatura (creatividad / azar):</label>
@@ -290,18 +366,40 @@
         <span id="temp-val">0.5 (Equilibrado)</span>
       </div>
 
-      <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">2. Probabilidad estimada para el siguiente token:</div>
-      <div id="prob-bars"></div>
+      <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <span>2. Probabilidad estimada para el siguiente token:</span>
+        <span id="prob-mode-tag" class="eia-ai-tag local">Simulación local</span>
+      </div>
+      <div id="prob-bars" aria-live="polite"></div>
 
-      <button class="sample-btn" onclick="sampleToken()">🎲 Predecir siguiente token</button>
-      <div class="sample-out" id="sample-out"></div>
-    </div>
-  </div>
+      <div class="btn-row">
+        <button type="button" class="sample-btn" onclick="sampleToken()">🎲 Predecir siguiente token</button>
+        <button type="button" class="gemini-btn" id="gemini-pred-btn" onclick="predictWithGemini()">✨ Predecir con Gemini</button>
+      </div>
+      <div class="sample-out" id="sample-out" aria-live="polite"></div>
+    </section>
+  </main>
 
+  <script src="assets/config.js"></script>
+  <script src="assets/gemini-client.js"></script>
+  <script src="assets/voice-narrator.js"></script>
+  <script src="assets/ebook-core.js"></script>
   <script>
+    const esc = EbookIA.escapeHtml;
+    let activeTab = 0;
+    let m2Completed = false;
+
     function switchTab(idx) {
-      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      activeTab = idx;
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', i === idx);
+        t.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
       document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+      if (idx === 1 && !m2Completed) {
+        m2Completed = true;
+        EbookIA.Core.markComplete('m2');
+      }
     }
 
     const scenes = [
@@ -309,42 +407,55 @@
         tag: "Escena 1 de 4 · El gran mito",
         title: "Los LLMs no «leen» ni «piensan» como personas",
         visual: "Cuando escribes una pregunta, el modelo no busca en un diccionario humano ni comprende emociones. Todo se convierte en números y patrones estadísticos.",
+        pills: ["Texto → Números", "Sin conciencia", "Patrones estadísticos"],
         voice: "Escena 1. Los modelos de lenguaje no piensan como humanos. Transforman tus palabras en números para calcular patrones."
       },
       {
         tag: "Escena 2 de 4 · Tokenización",
         title: "Paso 1: Romper el texto en tokens",
-        visual: "La frase «El cielo nocturno» se fragmenta en piezas llamadas tokens: [\"El\"] [\"cielo\"] [\"noct\"] [\"urno\"]. Cada token recibe un identificador numérico.",
+        visual: "La frase «El cielo nocturno» se fragmenta en piezas llamadas tokens. Palabras largas se dividen en raíces y terminaciones con un ID numérico.",
+        pills: ['"El"', '"cielo"', '"noct"', '"urno"'],
         voice: "Escena 2. Primero ocurre la tokenización: cada palabra o sílaba se divide en piezas mínimas llamadas tokens."
       },
       {
         tag: "Escena 3 de 4 · Ventana de Contexto",
         title: "Paso 2: Revisar pistas en la ventana de contexto",
         visual: "Con el mecanismo de Atención (Transformers), el modelo conecta «cielo» con «nocturno» para saber que no habla del mar ni de un cuarto, sino de la noche.",
+        pills: ["cielo ↔ nocturno", "Atención paralela", "Ventana de contexto"],
         voice: "Escena 3. El modelo revisa todas las pistas dentro de su ventana de contexto para dar peso a las palabras más relevantes."
       },
       {
         tag: "Escena 4 de 4 · Probabilidad y Alucinación",
         title: "Paso 3: Predecir la palabra más probable",
-        visual: "Calcula porcentajes: «oscuro» (82%), «estrellado» (14%), «verde» (4%). Si no tiene datos reales, puede inventar una respuesta muy segura: eso es una alucinación.",
+        visual: "Calcula porcentajes para continuar. Si no tiene datos reales, puede inventar una respuesta muy segura: eso es una alucinación.",
+        pills: ['"oscuro" 82%', '"estrellado" 14%', '"verde" 4%', "⚠️ Verificar siempre"],
         voice: "Escena 4. Finalmente predice el siguiente token por probabilidad. Por eso puede sonar muy seguro incluso cuando inventa un dato, lo que llamamos alucinación."
       }
     ];
 
     let sIdx = 0, playing = false;
+    const vidRates = [0.9, 1.0, 1.2];
+    let vidRateIdx = 1;
     const dotsEl = document.getElementById('dots');
+
     scenes.forEach((_, i) => {
-      const d = document.createElement('div');
+      const d = document.createElement('button');
+      d.type = 'button';
       d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.setAttribute('aria-label', `Ir a escena ${i + 1}`);
       d.onclick = () => { sIdx = i; renderScene(); };
       dotsEl.appendChild(d);
     });
 
     function renderScene() {
       const s = scenes[sIdx];
+      document.getElementById('v-prog-fill').style.width = `${((sIdx + 1) / scenes.length) * 100}%`;
       document.getElementById('sc-tag').textContent = s.tag;
       document.getElementById('sc-title').textContent = s.title;
-      document.getElementById('sc-visual').textContent = s.visual;
+      document.getElementById('sc-visual').innerHTML = `
+        <div>${esc(s.visual)}</div>
+        <div class="scene-diagram">${s.pills.map(p => `<span class="s-pill">${esc(p)}</span>`).join('')}</div>
+      `;
       document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === sIdx));
     }
     renderScene();
@@ -355,20 +466,27 @@
       if (playing) playCurrentVoice();
     }
 
+    function toggleVidSpeed() {
+      vidRateIdx = (vidRateIdx + 1) % vidRates.length;
+      const r = EbookIA.Voice.setRate(vidRates[vidRateIdx]);
+      document.getElementById('vid-speed').textContent = r.toFixed(1) + 'x';
+    }
+
     function playCurrentVoice() {
       if (!playing) return;
-      if (!('speechSynthesis' in window)) return;
-      speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(scenes[sIdx].voice);
-      utt.lang = 'es-MX';
-      const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('es'));
-      if (v) utt.voice = v;
-      utt.onend = () => {
-        if (!playing) return;
-        if (sIdx < scenes.length - 1) { sIdx++; renderScene(); playCurrentVoice(); }
-        else { playing = false; document.getElementById('play-vid').textContent = '▶ Reproducir con voz'; }
-      };
-      speechSynthesis.speak(utt);
+      EbookIA.Voice.speak(scenes[sIdx].voice, {
+        onEnd: () => {
+          if (!playing) return;
+          if (sIdx < scenes.length - 1) {
+            sIdx++;
+            renderScene();
+            playCurrentVoice();
+          } else {
+            playing = false;
+            document.getElementById('play-vid').textContent = '▶ Reproducir con voz';
+          }
+        }
+      });
     }
 
     function toggleVideo() {
@@ -379,11 +497,11 @@
         playCurrentVoice();
       } else {
         btn.textContent = '▶ Reproducir con voz';
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        EbookIA.Voice.stop();
       }
     }
 
-    // Flow Tokenizer & Probability
+    // Tokenizador realista de subpalabras en español
     const colors = ['#dbeafe', '#e0e7ff', '#dcfce7', '#fef3c7', '#fae8ff'];
     function setFlow(txt) {
       document.getElementById('flow-input').value = txt;
@@ -391,13 +509,30 @@
     }
 
     function tokenizeText(txt) {
-      const words = txt.trim().split(/\s+/).filter(Boolean);
+      const chunks = txt.trim().match(/[a-záéíóúüñ0-9]+|[^\s\w]/gi) || [];
       const out = [];
-      words.forEach(w => {
-        if (w.length > 6) {
-          out.push(w.slice(0, 4), w.slice(4));
+      const prefixRe = /^(auto|inter|super|sub|anti|pre|trans)(.{3,})$/i;
+      const suffixRe = /^(.{3,})(ci[oó]n|mente|ando|iendo|urno|dad|tad|ble|miento|izar)$/i;
+
+      chunks.forEach(token => {
+        if (/^[^\wáéíóúüñ]+$/i.test(token)) {
+          out.push(token);
+          return;
+        }
+        let pm = token.match(prefixRe);
+        if (pm) {
+          out.push(pm[1], pm[2]);
+          return;
+        }
+        let sm = token.match(suffixRe);
+        if (sm) {
+          out.push(sm[1], sm[2]);
+          return;
+        }
+        if (token.length > 7) {
+          out.push(token.slice(0, 4), token.slice(4));
         } else {
-          out.push(w);
+          out.push(token);
         }
       });
       return out.length ? out : ['(vacío)'];
@@ -413,7 +548,7 @@
           { word: '"verde"', base: 4 }
         ];
       }
-      if (low.includes('inteligencia') || low.includes('ia')) {
+      if (low.includes('inteligencia') || /\bia\b/.test(low)) {
         return [
           { word: '"ayudar"', base: 68 },
           { word: '"predecir"', base: 24 },
@@ -438,11 +573,27 @@
       const txt = document.getElementById('flow-input').value;
       const toks = tokenizeText(txt);
       const box = document.getElementById('tokens-box');
+      document.getElementById('tok-count').textContent = `${txt.length} caracteres → ${toks.length} tokens`;
       box.innerHTML = toks.map((tk, i) => {
         const id = 1000 + ((tk.charCodeAt(0) * 73 + i * 19) % 8900);
-        return `<span class="tok" style="background:${colors[i % colors.length]}">"${tk}"<small>ID ${id}</small></span>`;
+        return `<span class="tok" style="background:${colors[i % colors.length]}">"${esc(tk)}"<small>ID ${id}</small></span>`;
       }).join('');
       updateProbs();
+    }
+
+    function renderProbBars(candidates, isGemini) {
+      currentCandidates = candidates;
+      const tag = document.getElementById('prob-mode-tag');
+      tag.textContent = isGemini ? '✨ Gemini en vivo' : 'Simulación local';
+      tag.className = isGemini ? 'eia-ai-tag' : 'eia-ai-tag local';
+
+      document.getElementById('prob-bars').innerHTML = currentCandidates.map(c => `
+        <div class="prob-row">
+          <div class="prob-word">${esc(c.word)}</div>
+          <div class="prob-track"><div class="prob-fill" style="width:${Math.min(100, Math.max(0, c.pct))}%"></div></div>
+          <div class="prob-pct">${c.pct}%</div>
+        </div>
+      `).join('');
     }
 
     function updateProbs() {
@@ -452,21 +603,13 @@
       document.getElementById('temp-val').textContent = `${temp.toFixed(1)} (${label})`;
 
       const raw = getCandidates(txt);
-      // Softmax temperature scaling
       const scaled = raw.map(c => Math.pow(c.base / 100, 1 / temp));
       const sum = scaled.reduce((a, b) => a + b, 0);
-      currentCandidates = raw.map((c, idx) => ({
+      const computed = raw.map((c, idx) => ({
         word: c.word,
         pct: Math.round((scaled[idx] / sum) * 100)
       }));
-
-      document.getElementById('prob-bars').innerHTML = currentCandidates.map(c => `
-        <div class="prob-row">
-          <div class="prob-word">${c.word}</div>
-          <div class="prob-track"><div class="prob-fill" style="width:${c.pct}%"></div></div>
-          <div class="prob-pct">${c.pct}%</div>
-        </div>
-      `).join('');
+      renderProbBars(computed, false);
     }
 
     function sampleToken() {
@@ -479,13 +622,74 @@
       const out = document.getElementById('sample-out');
       out.style.display = 'block';
       const temp = parseFloat(document.getElementById('temp').value);
-      const note = temp > 1.0 && chosen === currentCandidates[2]
+      const note = temp > 1.0 && chosen === currentCandidates[currentCandidates.length - 1]
         ? ' ⚠️ Con temperatura alta aumentó la probabilidad de un token poco común o incoherente.'
         : ' Así continúa la frase token por token.';
-      out.innerHTML = `<strong>Token elegido (${chosen.pct}%):</strong> ${chosen.word}.${note}`;
+      out.innerHTML = `<strong>Token elegido (${chosen.pct}%):</strong> ${esc(chosen.word)}.${note}`;
+    }
+
+    async function predictWithGemini() {
+      const txt = document.getElementById('flow-input').value.trim();
+      const temp = parseFloat(document.getElementById('temp').value);
+      const out = document.getElementById('sample-out');
+
+      if (!txt) return;
+      if (EbookIA.Gemini.getMode() === "offline") {
+        out.style.display = 'block';
+        out.innerHTML = `<strong>Modo local:</strong> Configura la API de Gemini en ⚙️ para predecir continuaciones reales sobre cualquier frase tuya.`;
+        sampleToken();
+        return;
+      }
+
+      const btn = document.getElementById('gemini-pred-btn');
+      btn.disabled = true;
+      btn.textContent = "⏳ Prediciendo...";
+
+      const res = await EbookIA.Gemini.call({
+        task: "m2_next_token",
+        expectJson: true,
+        temperature: temp,
+        maxOutputTokens: 320,
+        systemInstruction: [
+          "Simula la predicción del siguiente token para la frase incompleta del estudiante.",
+          "Propón 3 palabras candidatas verosímiles en español con porcentajes que sumen 100 (el tercero puede ser más creativo si la temperatura > 1.0).",
+          'Devuelve SOLO JSON: {"candidates":[{"word":"\\"palabra\\"","pct":70},{"word":"\\"otra\\"","pct":22},{"word":"\\"creativa\\"","pct":8}],"continuation":"continuación breve de la oración","tempNote":"explicación en 1 oración del efecto de la temperatura"}'
+        ].join("\n"),
+        prompt: `Frase incompleta: "${txt}"\nTemperatura elegida: ${temp.toFixed(1)}`
+      });
+
+      btn.disabled = false;
+      btn.textContent = "✨ Predecir con Gemini";
+
+      if (res.ok && res.json && Array.isArray(res.json.candidates) && res.json.candidates.length >= 2) {
+        const list = res.json.candidates.slice(0, 3).map(c => ({
+          word: String(c.word || ''),
+          pct: Math.min(100, Math.max(0, Math.round(Number(c.pct) || 0)))
+        }));
+        renderProbBars(list, true);
+        out.style.display = 'block';
+        out.innerHTML = `<strong>✨ Continuación probable (Gemini):</strong> «${esc(txt)} <u>${esc(res.json.continuation || '')}</u>»<br/><span style="font-size:0.8rem;color:var(--muted);">${esc(res.json.tempNote || '')}</span>`;
+        EbookIA.Core.addXP(10, "Predicción Gemini M2");
+      } else {
+        out.style.display = 'block';
+        out.innerHTML = `<strong>Respaldo local:</strong> No se pudo consultar Gemini (${esc(res.error || 'error')}). Se mantiene el cálculo local.`;
+      }
     }
 
     updateFlow();
+
+    EbookIA.Core.mountShell({
+      moduleId: "m2",
+      moduleName: "Módulo 2 · Tokens, Contexto y Probabilidad",
+      quickQuestions: [
+        "¿Por qué una palabra larga se divide en varios tokens?",
+        "¿Qué hace el control de Temperatura?",
+        "¿Cómo se relacionan la probabilidad y las alucinaciones?"
+      ],
+      getContext: () => activeTab === 0
+        ? `Microvideo escena ${sIdx + 1}: ${scenes[sIdx].title}.`
+        : `Simulador de flujo con la frase "${document.getElementById('flow-input').value}" y temperatura ${document.getElementById('temp').value}.`
+    });
   </script>
 </body>
 </html>
